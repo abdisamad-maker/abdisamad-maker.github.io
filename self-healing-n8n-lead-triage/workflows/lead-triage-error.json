@@ -1,0 +1,98 @@
+{
+  "name": "Agency Lead Intake - Global Error Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const data = item.json || {};\n  const execution = data.execution || {};\n  const workflow = data.workflow || {};\n  const error = data.error || execution.error || {};\n  const executionId = execution.id || data.executionId || 'unknown';\n  const workflowName = workflow.name || 'Agency Lead Intake - Self-Healing Pipeline';\n  const failedNode = data.lastNodeExecuted || execution.lastNodeExecuted || 'unknown';\n  const errorMessage = (error && error.message) || (typeof error === 'string' ? error : 'Unknown error');\n\n  results.push({\n    json: {\n      event: 'agency_lead_intake_failed',\n      execution_id: String(executionId),\n      execution_url: execution.url || '',\n      workflow_name: workflowName,\n      failed_node: failedNode,\n      error_message: errorMessage,\n      occurred_at: new Date().toISOString(),\n      severity: 'high'\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "b1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Format Failure Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.OPS_SLACK_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  text: 'LEAD TRIAGE FAILED' + '\\n' +\n    'Workflow: ' + $json.workflow_name + '\\n' +\n    'Execution: ' + $json.execution_id + '\\n' +\n    'Failed node: ' + $json.failed_node + '\\n' +\n    'Error: ' + $json.error_message + '\\n' +\n    'Time: ' + $json.occurred_at +\n    ($json.execution_url ? '\\nOpen: ' + $json.execution_url : '')\n}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Post Failure Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Failure Alert": {
+      "main": [
+        [
+          {
+            "node": "Post Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC"
+  },
+  "versionId": "b7e91d43-8c4a-4f6e-8b2a-11cd44e2a202",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "lead-triage-error-v1",
+  "tags": []
+}

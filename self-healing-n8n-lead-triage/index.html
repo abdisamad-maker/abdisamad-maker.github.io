@@ -1,0 +1,2188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>White-Label n8n Lead Pipelines for Paid-Ads &amp; CRM Agencies — Abdisamad Bashir</title>
+  <meta name="description" content="White-label backend and AI lead-pipeline architecture for paid-ads, GoHighLevel, and HubSpot agencies. Fault-tolerant n8n workflows, delivered as clean .json exports with setup notes.">
+  <meta name="theme-color" content="#10231b">
+  <meta property="og:title" content="White-Label n8n Lead Pipelines for Agencies">
+  <meta property="og:description" content="Schema validation, deduplication, retry/backoff, AI qualification, and companion error workflows — delivered as import-ready .json with setup notes.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310231b'/%3E%3Cpath d='M18 22h10a8 8 0 0 1 0 16H24l16 4' fill='none' stroke='%23c8f169' stroke-width='5' stroke-linecap='square'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:opsz,wght@9..40,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f2eee3;
+      --paper-deep: #e8e2d2;
+      --white: #faf7ed;
+      --ink: #10231b;
+      --ink-deep: #091710;
+      --ink-soft: #18372a;
+      --acid: #c8f169;
+      --acid-bright: #d8ff85;
+      --orange: #ff6b45;
+      --amber: #f0c24f;
+      --blue: #8fd6ff;
+      --muted: #59675f;
+      --muted-light: #9bada2;
+      --line: rgba(16, 35, 27, 0.14);
+      --line-strong: rgba(16, 35, 27, 0.28);
+      --dark-line: rgba(242, 238, 227, 0.14);
+      --dark-muted: #a8b7ad;
+      --radius: 18px;
+      --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
+      --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    ::selection { background: var(--ink); color: var(--acid); }
+    a { color: inherit; }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    img, svg { display: block; }
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h1, h2, h3, h4 {
+      font-family: var(--display);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.03;
+      text-wrap: balance;
+    }
+    .container { width: min(100% - 64px, 1240px); margin-inline: auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: fixed; top: 12px; left: 12px; z-index: 100;
+      transform: translateY(-160%); background: var(--ink); color: var(--paper);
+      padding: 10px 14px; border-radius: 4px; text-decoration: none; font-size: 14px;
+      transition: transform 0.2s var(--ease);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+    .simulator :focus-visible, .contact-card :focus-visible { outline-color: var(--acid); }
+    [hidden] { display: none !important; }
+    .eyebrow {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin: 0 0 24px; font-family: var(--mono); font-size: 10px; font-weight: 500;
+      line-height: 1.4; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .eyebrow .num {
+      display: inline-grid; place-items: center; min-width: 23px; height: 20px;
+      border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink);
+      font-size: 9px; letter-spacing: 0.04em;
+    }
+    .eyebrow .dash { width: 26px; height: 1px; background: currentColor; opacity: 0.8; }
+    .section-title { font-size: clamp(2.4rem, 4.8vw, 4.4rem); line-height: 0.96; letter-spacing: -0.055em; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      min-height: 50px; padding: 0 16px 0 20px; border: 1px solid transparent; border-radius: 5px;
+      font-size: 14px; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer;
+      transition: background 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s var(--ease), transform 0.22s var(--ease);
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button .btn-icon {
+      width: 25px; height: 25px; display: inline-grid; place-items: center; border-radius: 3px;
+      transition: transform 0.22s var(--ease), background 0.22s var(--ease);
+    }
+    .button:hover .btn-icon { transform: translate(2px, -2px); }
+    .button-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .button-primary .btn-icon { background: var(--acid); color: var(--ink); }
+    .button-primary:hover { background: var(--ink-soft); border-color: var(--ink-soft); }
+    .button-secondary { background: transparent; color: var(--ink); border-color: var(--line-strong); padding-right: 20px; }
+    .button-secondary:hover { background: var(--white); border-color: var(--ink); }
+    .text-link {
+      font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 4px;
+      color: var(--ink); transition: color 0.2s ease;
+    }
+    .text-link:hover { color: #37644e; }
+    .site-header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(242, 238, 227, 0.86); border-bottom: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    }
+    .nav-wrap {
+      width: min(100% - 64px, 1240px); margin-inline: auto; height: 74px;
+      display: flex; align-items: center; justify-content: space-between; gap: 28px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; line-height: 1; }
+    .brand-mark {
+      width: 36px; height: 36px; display: grid; place-items: center; flex: 0 0 auto;
+      border-radius: 8px; background: var(--ink); color: var(--acid);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-copy { display: flex; flex-direction: column; gap: 5px; }
+    .brand-copy strong { font-size: 13px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
+    .brand-copy span { font-family: var(--mono); font-size: 8px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 27px; margin-left: auto; }
+    .nav-links a {
+      position: relative; padding: 7px 0; color: var(--ink); font-size: 13px; font-weight: 500;
+      text-decoration: none;
+    }
+    .nav-links a::after {
+      content: ""; position: absolute; left: 0; right: 100%; bottom: 1px; height: 1px;
+      background: var(--ink); transition: right 0.24s var(--ease);
+    }
+    .nav-links a:hover::after { right: 0; }
+    .header-cta {
+      display: inline-flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 12px 0 15px;
+      background: var(--ink); color: var(--paper); border: 1px solid var(--ink); border-radius: 4px;
+      font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap;
+      transition: background 0.2s ease, transform 0.2s var(--ease);
+    }
+    .header-cta:hover { background: var(--ink-soft); transform: translateY(-1px); }
+    .header-cta svg { width: 12px; height: 12px; }
+    .hero { position: relative; padding: clamp(58px, 7.5vw, 108px) 0 clamp(70px, 8vw, 112px); overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.3;
+      background-image: radial-gradient(circle at center, rgba(16, 35, 27, 0.23) 0.65px, transparent 0.65px);
+      background-size: 23px 23px;
+      -webkit-mask-image: radial-gradient(ellipse 55% 65% at 74% 48%, #000 10%, transparent 72%);
+      mask-image: radial-gradient(ellipse 55% 65% at 74% 48%, #000 10%, transparent 72%);
+    }
+    .hero-grid {
+      position: relative; z-index: 1; display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(380px, 0.82fr);
+      gap: clamp(44px, 5vw, 78px); align-items: center;
+    }
+    .hero-copy { max-width: 700px; animation: enterUp 0.7s var(--ease) both; }
+    .hero-eyebrow { margin-bottom: 24px; color: var(--ink); }
+    .hero-eyebrow .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #3e8b65; box-shadow: 0 0 0 4px rgba(62, 139, 101, 0.12); }
+    .hero h1 { max-width: 13ch; font-size: clamp(3.15rem, 5.85vw, 5.55rem); line-height: 0.93; letter-spacing: -0.065em; }
+    .hero h1 .h1-tail { white-space: nowrap; }
+    .hero h1 .marker { position: relative; display: inline-block; z-index: 0; }
+    .hero h1 .marker::after {
+      content: ""; position: absolute; z-index: -1; left: -0.035em; right: -0.055em; bottom: 0.03em; height: 0.185em;
+      background: var(--acid); transform: rotate(-0.75deg); border-radius: 1px;
+    }
+    .hero-lede { max-width: 54ch; margin: 30px 0 0; color: #394d42; font-size: clamp(1rem, 1.35vw, 1.15rem); line-height: 1.62; }
+    .inline-mono { font-family: var(--mono); font-size: 0.84em; letter-spacing: -0.02em; color: var(--ink); }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 32px; }
+    .hero-actions .button { min-height: 54px; }
+    .proof-badges {
+      display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center;
+      margin: 34px 0 0; padding: 17px 0 0; list-style: none; border-top: 1px solid var(--line);
+    }
+    .proof-badges li { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+    .proof-badges svg { width: 13px; height: 13px; flex: 0 0 auto; color: #397452; }
+    .hero-visual { position: relative; animation: enterUp 0.85s 0.08s var(--ease) both; }
+    .console-wrap { position: relative; max-width: 510px; margin-left: auto; }
+    .console-wrap::before {
+      content: ""; position: absolute; inset: 24px -14px -16px 20px; z-index: 0;
+      background: var(--acid); border-radius: 20px; transform: rotate(1.35deg);
+    }
+    .console-sticker {
+      position: absolute; z-index: 4; top: -21px; right: 16px; transform: rotate(2.2deg);
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 9px;
+      background: var(--orange); color: var(--ink); border: 1px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink); border-radius: 3px;
+      font-family: var(--mono); font-size: 8px; font-weight: 500; line-height: 1.1; letter-spacing: 0.075em; text-transform: uppercase;
+    }
+    .console {
+      position: relative; z-index: 1; overflow: hidden; border: 1px solid rgba(16, 35, 27, 0.7);
+      border-radius: 18px; background: var(--ink); color: var(--paper);
+      box-shadow: 0 35px 72px -33px rgba(16, 35, 27, 0.55), 0 2px 0 rgba(255, 255, 255, 0.05) inset;
+    }
+    .console::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.48;
+      background-image: linear-gradient(rgba(242, 238, 227, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(242, 238, 227, 0.045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      -webkit-mask-image: linear-gradient(to bottom, #000, transparent 78%);
+      mask-image: linear-gradient(to bottom, #000, transparent 78%);
+    }
+    .console-head { position: relative; z-index: 1; height: 45px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--dark-line); background: rgba(255, 255, 255, 0.028); }
+    .window-dots { display: flex; gap: 5px; }
+    .window-dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: rgba(242, 238, 227, 0.25); }
+    .console-file { margin-left: 5px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.02em; color: rgba(242, 238, 227, 0.55); }
+    .console-live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 8px; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acid); }
+    .console-live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--acid); box-shadow: 0 0 0 4px rgba(200, 241, 105, 0.11); animation: blink 2.4s ease-in-out infinite; }
+    .console-body { position: relative; z-index: 1; padding: 22px 22px 18px; }
+    .lead-brief { display: flex; align-items: center; gap: 11px; padding-bottom: 17px; border-bottom: 1px solid var(--dark-line); }
+    .lead-monogram {
+      width: 39px; height: 39px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 7px;
+      border: 1px solid rgba(200, 241, 105, 0.4); background: rgba(200, 241, 105, 0.1);
+      color: var(--acid); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: -0.02em;
+    }
+    .lead-meta { min-width: 0; flex: 1; }
+    .mini-label { display: block; font-family: var(--mono); font-size: 7.5px; line-height: 1.3; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(242, 238, 227, 0.45); }
+    .lead-meta strong { display: block; margin-top: 3px; font-family: var(--display); font-size: 19px; line-height: 1.15; letter-spacing: -0.025em; font-weight: 600; }
+    .lead-meta .lead-contact { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.35; color: rgba(242, 238, 227, 0.57); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .source-tag { align-self: flex-start; flex: 0 0 auto; max-width: 102px; padding: 5px 6px; border: 1px solid var(--dark-line); border-radius: 2px; font-family: var(--mono); font-size: 7px; line-height: 1.35; letter-spacing: 0.055em; text-align: center; text-transform: uppercase; color: rgba(242, 238, 227, 0.64); }
+    .console-grid { display: grid; grid-template-columns: minmax(0, 1fr) 86px; gap: 18px; padding-top: 16px; }
+    .node-feed { display: flex; flex-direction: column; }
+    .node-row { position: relative; display: grid; grid-template-columns: 17px minmax(0, 1fr) auto; gap: 9px; align-items: center; min-height: 40px; padding: 5px 0; }
+    .node-row + .node-row::before { content: ""; position: absolute; left: 8px; bottom: calc(100% - 5px); width: 1px; height: 8px; background: rgba(242, 238, 227, 0.17); }
+    .node-dot { position: relative; z-index: 1; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(242, 238, 227, 0.23); background: var(--ink); font-family: var(--mono); font-size: 7px; color: rgba(242, 238, 227, 0.48); }
+    .node-row.done .node-dot { background: var(--acid); border-color: var(--acid); color: var(--ink); }
+    .node-row.active .node-dot { border-color: var(--acid); box-shadow: 0 0 0 4px rgba(200, 241, 105, 0.09); color: var(--acid); }
+    .node-info strong { display: block; font-size: 10.5px; line-height: 1.25; font-weight: 500; color: rgba(242, 238, 227, 0.82); }
+    .node-info small { display: block; margin-top: 2px; font-family: var(--mono); font-size: 7.5px; line-height: 1.25; color: rgba(242, 238, 227, 0.36); }
+    .node-status { font-family: var(--mono); font-size: 7px; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(242, 238, 227, 0.4); }
+    .node-row.done .node-status { color: var(--acid); }
+    .fit-panel { display: flex; flex-direction: column; justify-content: center; padding-left: 15px; border-left: 1px solid var(--dark-line); }
+    .fit-number { margin-top: 4px; font-family: var(--display); font-size: 40px; line-height: 0.95; letter-spacing: -0.07em; color: var(--acid); }
+    .fit-number span { margin-left: 2px; font-family: var(--mono); font-size: 8px; font-weight: 400; letter-spacing: 0; color: rgba(242, 238, 227, 0.42); }
+    .fit-meter { height: 3px; margin: 9px 0 8px; overflow: hidden; background: rgba(242, 238, 227, 0.12); }
+    .fit-meter i { display: block; width: 92%; height: 100%; background: var(--acid); }
+    .hot-pill { display: inline-flex; width: max-content; padding: 4px 5px; background: var(--acid); color: var(--ink); border-radius: 2px; font-family: var(--mono); font-size: 7px; font-weight: 500; line-height: 1; letter-spacing: 0.06em; }
+    .console-summary { margin-top: 15px; padding: 12px 13px; border: 1px solid rgba(242, 238, 227, 0.1); border-radius: 6px; background: rgba(242, 238, 227, 0.04); }
+    .console-summary p { margin: 7px 0 0; color: rgba(242, 238, 227, 0.69); font-size: 10.5px; line-height: 1.52; }
+    .summary-actions { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 9px; font-family: var(--mono); font-size: 7.5px; line-height: 1.4; color: var(--acid); }
+    .summary-actions span::before { content: "✓"; display: inline-block; margin-right: 4px; }
+    .console-fail { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 3px; padding: 11px 22px; border-top: 1px dashed rgba(255, 107, 69, 0.35); background: rgba(255, 107, 69, 0.055); font-family: var(--mono); font-size: 7px; line-height: 1.45; letter-spacing: 0.045em; text-transform: uppercase; color: rgba(242, 238, 227, 0.55); }
+    .console-fail strong { color: var(--orange); font-weight: 500; }
+    .console-fail .armed { display: inline-flex; align-items: center; gap: 4px; color: var(--orange); }
+    .console-fail .armed::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--orange); animation: blink 2.1s ease-in-out infinite; }
+    .reliability { padding: 66px 0 62px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper-deep); }
+    .reliability-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.6fr); gap: clamp(38px, 7vw, 102px); align-items: start; }
+    .reliability h2 { max-width: 11ch; margin: 0; font-size: clamp(2rem, 3.6vw, 3.5rem); line-height: 0.96; letter-spacing: -0.05em; }
+    .reliability-intro { max-width: 37ch; margin: 18px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .reliability h2 .marker { position: relative; z-index: 0; display: inline-block; }
+    .reliability h2 .marker::after { content: ""; position: absolute; z-index: -1; left: -0.02em; right: -0.03em; bottom: 0.04em; height: 0.16em; background: var(--acid); transform: rotate(-0.7deg); }
+    .reliability-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(24px, 4vw, 54px); }
+    .reliability-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 17px 0 19px; border-top: 1px solid var(--line-strong); }
+    .reliability-item:nth-child(-n + 2) { border-top-color: var(--ink); }
+    .reliability-num { padding-top: 2px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.03em; color: var(--muted); }
+    .reliability-item h3 { margin: 0 0 5px; font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 1.35; letter-spacing: -0.015em; }
+    .reliability-item p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .reliability-scale {
+      grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(22px, 4vw, 52px); align-items: start; margin-top: 8px; padding: 17px 19px;
+      border: 1px solid var(--ink); border-radius: 3px; background: var(--acid);
+    }
+    .scale-copy { display: flex; flex-direction: column; gap: 6px; }
+    .scale-label { font-family: var(--mono); font-size: 8px; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; color: #476034; }
+    .scale-copy strong { max-width: 25ch; font-family: var(--display); font-size: clamp(1.35rem, 2.2vw, 1.7rem); line-height: 1.02; letter-spacing: -0.038em; color: var(--ink); }
+    .scale-detail p { margin: 0; max-width: 65ch; color: #243a2c; font-size: 12.5px; line-height: 1.55; }
+    .scale-points { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 9px; color: #3b543f; font-family: var(--mono); font-size: 7.5px; line-height: 1.4; letter-spacing: 0.02em; }
+    .scale-points span::before { content: "+"; margin-right: 5px; color: var(--ink); }
+    .simulator {
+      position: relative; overflow: hidden; padding: clamp(72px, 8vw, 112px) 0 48px;
+      background: var(--ink); color: var(--paper);
+    }
+    .simulator::before {
+      content: ""; position: absolute; inset: 0; opacity: 0.26; pointer-events: none;
+      background-image: radial-gradient(circle at center, rgba(242, 238, 227, 0.32) 0.65px, transparent 0.65px);
+      background-size: 25px 25px;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 52%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 52%);
+    }
+    .simulator .container { position: relative; z-index: 1; }
+    .simulator .eyebrow { color: var(--dark-muted); }
+    .simulator .eyebrow .num { color: var(--acid); border-color: rgba(200, 241, 105, 0.38); }
+    .sim-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 52px; margin-bottom: 38px; }
+    .sim-title { max-width: 800px; }
+    .sim-title h2 { margin: 0; color: var(--paper); font-size: clamp(2.8rem, 5.4vw, 5rem); line-height: 0.93; letter-spacing: -0.058em; }
+    .sim-title h2 em { font-style: normal; color: var(--acid); }
+    .sim-intro { flex: 0 0 330px; padding-bottom: 5px; }
+    .sim-intro p { margin: 0 0 15px; color: rgba(242, 238, 227, 0.61); font-size: 14px; line-height: 1.6; }
+    .sim-flag { display: inline-flex; align-items: center; gap: 7px; padding: 6px 8px; border: 1px solid rgba(200, 241, 105, 0.32); border-radius: 2px; font-family: var(--mono); font-size: 8px; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acid); }
+    .sim-flag::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--acid); }
+    .sim-layout { display: grid; grid-template-columns: minmax(0, 410px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .control-panel { min-width: 0; padding: 21px; border: 1px solid rgba(242, 238, 227, 0.15); border-radius: 16px; background: rgba(255, 255, 255, 0.035); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .panel-label { font-family: var(--mono); font-size: 8.5px; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(242, 238, 227, 0.68); }
+    .panel-note { font-family: var(--mono); font-size: 8px; line-height: 1.4; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(242, 238, 227, 0.5); }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .preset {
+      position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: 82px;
+      padding: 11px; border: 1px solid rgba(242, 238, 227, 0.16); border-radius: 6px;
+      background: rgba(242, 238, 227, 0.018); color: var(--paper); text-align: left; cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s var(--ease);
+    }
+    .preset:hover { border-color: rgba(242, 238, 227, 0.45); background: rgba(242, 238, 227, 0.055); transform: translateY(-1px); }
+    .preset[aria-pressed="true"] { background: var(--acid); border-color: var(--acid); color: var(--ink); }
+    .preset-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .preset-num { font-family: var(--mono); font-size: 8px; letter-spacing: 0.05em; color: rgba(242, 238, 227, 0.58); }
+    .preset[aria-pressed="true"] .preset-num { color: rgba(16, 35, 27, 0.52); }
+    .preset-signal { width: 6px; height: 6px; border-radius: 50%; background: rgba(242, 238, 227, 0.31); }
+    .preset-signal[data-signal="green"] { background: #7ed7a3; }
+    .preset-signal[data-signal="orange"] { background: var(--orange); }
+    .preset-signal[data-signal="yellow"] { background: var(--amber); }
+    .preset-signal[data-signal="red"] { background: #ff8f73; }
+    .preset[aria-pressed="true"] .preset-signal { background: var(--ink); }
+    .preset strong { display: block; margin-top: 9px; font-size: 12px; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+    .preset small { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.35; color: rgba(242, 238, 227, 0.6); }
+    .preset[aria-pressed="true"] small { color: rgba(16, 35, 27, 0.62); }
+    .preset-help { margin: 10px 0 0; font-size: 10.5px; line-height: 1.45; color: rgba(242, 238, 227, 0.55); }
+    .form-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 23px 0 13px; padding-top: 18px; border-top: 1px solid rgba(242, 238, 227, 0.13); }
+    .mode-switch { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid rgba(242, 238, 227, 0.15); border-radius: 3px; background: rgba(0, 0, 0, 0.13); }
+    .mode-switch button { min-height: 24px; padding: 0 8px; border: 0; border-radius: 2px; background: transparent; color: rgba(242, 238, 227, 0.62); font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+    .mode-switch button[aria-pressed="true"] { background: rgba(242, 238, 227, 0.12); color: var(--paper); }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 9px; line-height: 1.35; letter-spacing: 0.055em; text-transform: uppercase; color: rgba(242, 238, 227, 0.76); }
+    .field-label small { flex: 0 0 auto; font-family: var(--sans); font-size: 9.5px; letter-spacing: 0; text-transform: none; color: rgba(242, 238, 227, 0.48); }
+    .field input, .field textarea {
+      width: 100%; min-height: 38px; padding: 9px 10px; border: 1px solid rgba(242, 238, 227, 0.16); border-radius: 4px;
+      background: rgba(5, 18, 12, 0.5); color: var(--paper); font-size: 12px; line-height: 1.4;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .field textarea { min-height: 83px; resize: vertical; }
+    .field input::placeholder, .field textarea::placeholder { color: rgba(242, 238, 227, 0.38); }
+    .field input:focus, .field textarea:focus { outline: 0; border-color: var(--acid); box-shadow: 0 0 0 3px rgba(200, 241, 105, 0.11); background: rgba(5, 18, 12, 0.75); }
+    .field input:focus-visible, .field textarea:focus-visible { outline: 0; }
+    .json-editor { width: 100%; min-height: 226px; resize: vertical; padding: 12px; border: 1px solid rgba(242, 238, 227, 0.16); border-radius: 4px; background: rgba(5, 18, 12, 0.5); color: var(--paper); font-family: var(--mono); font-size: 10px; line-height: 1.6; tab-size: 2; }
+    .json-editor:focus { outline: 0; border-color: var(--acid); box-shadow: 0 0 0 3px rgba(200, 241, 105, 0.11); }
+    .run-button {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 48px; margin-top: 13px; padding: 0 10px 0 16px; border: 1px solid var(--acid); border-radius: 5px;
+      background: var(--acid); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s var(--ease), opacity 0.2s ease;
+    }
+    .run-button:hover { background: var(--acid-bright); transform: translateY(-1px); }
+    .run-button:disabled { cursor: wait; opacity: 0.62; transform: none; }
+    .run-button .run-icon { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 3px; background: var(--ink); color: var(--acid); }
+    .run-button .run-icon svg { width: 13px; height: 13px; }
+    .form-error { margin: 10px 0 0; color: #ffb19e; font-size: 11px; line-height: 1.5; }
+    .field-hint { margin: 7px 0 0; color: rgba(242, 238, 227, 0.54); font-size: 10px; line-height: 1.5; }
+    .run-panel { min-width: 0; overflow: hidden; border: 1px solid rgba(16, 35, 27, 0.25); border-radius: 16px; background: var(--white); color: var(--ink); box-shadow: 0 30px 78px rgba(0, 0, 0, 0.25); }
+    .run-topline { min-height: 47px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 18px; border-bottom: 1px solid var(--line); background: #e9e3d4; }
+    .run-state { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--mono); font-size: 8.5px; line-height: 1.4; letter-spacing: 0.06em; text-transform: uppercase; }
+    .run-led { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: #3b8b63; }
+    .run-meta { flex: 0 0 auto; font-family: var(--mono); font-size: 8px; line-height: 1.4; letter-spacing: 0.035em; color: #758178; text-align: right; }
+    .run-panel[data-state="running"] .run-led { background: #3b8b63; animation: blink 1s ease-in-out infinite; }
+    .run-panel[data-state="warn"] .run-led { background: #b18326; }
+    .run-panel[data-state="error"] .run-led { background: var(--orange); animation: blink 1.5s ease-in-out infinite; }
+    .run-content { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); min-height: 560px; }
+    .trace-column { min-width: 0; padding: 19px 17px 20px 19px; border-right: 1px solid var(--line); }
+    .trace-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .trace-heading h3 { margin: 0; font-size: 18px; line-height: 1.2; letter-spacing: -0.025em; }
+    .trace-heading span { font-family: var(--mono); font-size: 8.5px; line-height: 1.4; letter-spacing: 0.035em; color: #7e887f; }
+    .trace-list { position: relative; }
+    .trace-list::before { content: ""; position: absolute; left: 11px; top: 10px; bottom: 11px; width: 1px; background: #d8d2c4; }
+    .trace-step { position: relative; display: grid; grid-template-columns: 23px minmax(0, 1fr); gap: 10px; padding: 0 0 17px; }
+    .trace-step:last-child { padding-bottom: 0; }
+    .trace-marker { position: relative; z-index: 1; display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid #cbc5b6; border-radius: 50%; background: var(--white); color: #77847b; font-family: var(--mono); font-size: 7.5px; line-height: 1; }
+    .trace-step.status-running .trace-marker { border-color: var(--ink); background: var(--acid); color: var(--ink); animation: markerPulse 1.3s ease-in-out infinite; }
+    .trace-step.status-success .trace-marker { border-color: var(--ink); background: var(--ink); color: var(--acid); }
+    .trace-step.status-warn .trace-marker { border-color: #c08e2e; background: #f8e8b9; color: #72500e; }
+    .trace-step.status-error .trace-marker { border-color: #c74727; background: #ffe4dc; color: #9b2f16; }
+    .trace-step.status-standby .trace-marker { border-style: dashed; background: var(--white); color: #7d897f; }
+    .trace-step.status-skipped { opacity: 0.58; }
+    .trace-step-main { min-width: 0; padding-top: 2px; }
+    .trace-step-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px; }
+    .trace-node-title { margin: 0; font-family: var(--sans); font-size: 12px; line-height: 1.4; font-weight: 700; letter-spacing: -0.005em; }
+    .trace-node-sub { display: block; margin-top: 1px; font-family: var(--mono); font-size: 8px; line-height: 1.4; color: #74827a; }
+    .trace-status { flex: 0 0 auto; padding: 3px 4px; border: 1px solid #d3ccbd; border-radius: 2px; font-family: var(--mono); font-size: 8.5px; line-height: 1.1; letter-spacing: 0.035em; text-transform: uppercase; color: #7b867e; white-space: nowrap; }
+    .status-running .trace-status { border-color: #a7b98f; background: #f0f7df; color: #3d6034; }
+    .status-success .trace-status { border-color: #b1c6ab; background: #edf6e8; color: #336044; }
+    .status-warn .trace-status, .status-standby .trace-status { border-color: #e1cb8d; background: #fff6d9; color: #755815; }
+    .status-error .trace-status { border-color: #e9b5a7; background: #fff0eb; color: #983b24; }
+    .status-skipped .trace-status { border-color: transparent; background: transparent; color: #a3aaa3; }
+    .trace-logs { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+    .trace-logs span { position: relative; padding-left: 9px; color: #637067; font-family: var(--mono); font-size: 9.5px; line-height: 1.5; overflow-wrap: anywhere; }
+    .trace-logs span::before { content: "↳"; position: absolute; left: 0; color: #acb6ad; font-size: 8px; }
+    .retry-stack { margin-top: 7px; overflow: hidden; border: 1px solid #e9c4b8; border-radius: 3px; background: #fff5f0; }
+    .retry-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px; padding: 4px 6px; border-bottom: 1px solid rgba(183, 109, 80, 0.16); font-family: var(--mono); font-size: 9.5px; line-height: 1.4; color: #88523f; }
+    .retry-row:last-child { border-bottom: 0; }
+    .retry-row .r-wait { color: #a46e5a; white-space: nowrap; }
+    .trace-divider { display: flex; align-items: center; gap: 7px; margin: 1px 0 12px 33px; }
+    .trace-divider::before, .trace-divider::after { content: ""; flex: 1; border-top: 1px dashed #d9d2c4; }
+    .trace-divider span { flex: 0 0 auto; font-family: var(--mono); font-size: 8px; line-height: 1.4; letter-spacing: 0.07em; text-transform: uppercase; color: #78857c; }
+    .result-column { min-width: 0; padding: 19px 18px 18px; background: #ece6d7; display: flex; flex-direction: column; }
+    .result-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .result-eyebrow { display: block; font-family: var(--mono); font-size: 8.5px; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; color: #7c887e; }
+    .result-header h3 { margin: 7px 0 0; font-size: clamp(1.4rem, 2.3vw, 1.85rem); line-height: 1.02; letter-spacing: -0.035em; }
+    .copy-json { flex: 0 0 auto; min-height: 27px; padding: 0 7px; border: 1px solid #c9c2b2; border-radius: 3px; background: transparent; color: #57635a; font-family: var(--mono); font-size: 8.5px; line-height: 1.2; letter-spacing: 0.025em; cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease; }
+    .copy-json:hover { border-color: #8d9b8f; background: rgba(255, 255, 255, 0.4); }
+    .result-pill { display: inline-flex; width: max-content; max-width: 100%; margin-top: 13px; padding: 4px 6px; border: 1px solid transparent; border-radius: 2px; font-family: var(--mono); font-size: 8.5px; font-weight: 500; line-height: 1.2; letter-spacing: 0.065em; text-transform: uppercase; }
+    .result-pill[data-tone="hot"] { background: var(--acid); border-color: #9bbf3c; color: #1d371f; }
+    .result-pill[data-tone="nurture"] { background: #f5df9e; border-color: #d4b553; color: #5d480a; }
+    .result-pill[data-tone="warn"] { background: #f8d78a; border-color: #d4ad4d; color: #5b430c; }
+    .result-pill[data-tone="error"] { background: #ffd8cd; border-color: #e4a996; color: #7e2d19; }
+    .metric-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 14px; padding: 11px 0; border-top: 1px solid #d4ccbc; border-bottom: 1px solid #d4ccbc; }
+    .metric-label { display: block; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); font-size: 8.5px; line-height: 1.35; letter-spacing: 0.04em; text-transform: uppercase; color: #7c887f; white-space: nowrap; }
+    .metric-value { display: block; margin-top: 3px; font-family: var(--display); font-size: 22px; line-height: 1.05; letter-spacing: -0.04em; color: var(--ink); }
+    .result-summary { margin: 13px 0 0; color: #4a574e; font-size: 13.5px; line-height: 1.57; }
+    .result-notes { margin-top: 13px; }
+    .result-notes-label { display: block; margin-bottom: 5px; font-family: var(--mono); font-size: 8.5px; line-height: 1.4; letter-spacing: 0.06em; text-transform: uppercase; color: #69766d; }
+    .result-notes ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .result-notes li { position: relative; padding-left: 11px; color: #4e5b52; font-size: 12.5px; line-height: 1.5; }
+    .result-notes li::before { content: ""; position: absolute; left: 0; top: 0.56em; width: 4px; height: 4px; border-radius: 50%; background: #8b9b90; }
+    .result-pill[data-tone="error"] + .metric-row + .result-notes li::before { background: var(--orange); }
+    .json-panel { margin-top: 15px; overflow: hidden; border-radius: 5px; background: var(--ink-deep); }
+    .json-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid rgba(242, 238, 227, 0.12); color: rgba(242, 238, 227, 0.55); font-family: var(--mono); font-size: 8.5px; line-height: 1.4; letter-spacing: 0.06em; text-transform: uppercase; }
+    .json-head span:last-child { color: rgba(200, 241, 105, 0.68); }
+    .json-panel pre { max-height: 236px; margin: 0; padding: 10px 10px 12px; overflow: auto; color: #dedacd; font-family: var(--mono); font-size: 10px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-color: #3a4e42 transparent; scrollbar-width: thin; }
+    .json-key { color: var(--acid); }
+    .json-string { color: #f0ce8d; }
+    .json-number { color: #ff987c; }
+    .json-bool { color: var(--blue); }
+    .json-null { color: #b7c4ba; }
+    .result-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; color: #69766d; font-family: var(--mono); font-size: 8.5px; line-height: 1.4; letter-spacing: 0.02em; }
+    .result-foot::before { content: ""; width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: #55836b; }
+    .result-pill[data-tone="warn"] ~ .result-foot::before { background: #ac822a; }
+    .result-pill[data-tone="error"] ~ .result-foot::before { background: var(--orange); }
+    .result-enter { animation: resultIn 0.35s var(--ease) both; }
+    .result-loading { min-height: 420px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+    .loading-bars { display: flex; gap: 4px; align-items: flex-end; height: 24px; margin-bottom: 20px; }
+    .loading-bars span { display: block; width: 4px; height: 9px; background: var(--ink); animation: loadingBars 1s ease-in-out infinite; }
+    .loading-bars span:nth-child(2) { animation-delay: 0.12s; height: 16px; }
+    .loading-bars span:nth-child(3) { animation-delay: 0.24s; height: 23px; }
+    .result-loading strong { font-family: var(--display); font-size: 24px; line-height: 1.05; letter-spacing: -0.035em; }
+    .result-loading p { max-width: 250px; margin: 9px 0 0; color: #717e75; font-size: 12px; line-height: 1.55; }
+    .sim-note { display: flex; align-items: flex-start; gap: 10px; max-width: 920px; margin: 22px 0 0; padding-top: 17px; border-top: 1px solid rgba(242, 238, 227, 0.13); color: rgba(242, 238, 227, 0.62); font-size: 11.5px; line-height: 1.55; }
+    .sim-note svg { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 1px; color: var(--acid); }
+    .sim-note p { margin: 0; }
+    .sim-note strong { color: rgba(242, 238, 227, 0.9); font-weight: 600; }
+    .deliverables { padding: clamp(72px, 8vw, 112px) 0 clamp(76px, 9vw, 120px); }
+    .deliverables-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 42px; margin-bottom: 42px; }
+    .deliverables-head h2 { max-width: 700px; margin: 0; font-size: clamp(2.5rem, 4.8vw, 4.35rem); line-height: 0.95; letter-spacing: -0.055em; }
+    .deliverables-head .head-note { flex: 0 0 300px; margin: 0 0 3px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .handoff-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: clamp(42px, 7vw, 98px); align-items: center; }
+    .file-stage { position: relative; min-height: 420px; display: grid; place-items: center; }
+    .file-stage::before { content: ""; position: absolute; width: 76%; height: 68%; left: 13%; top: 17%; border: 1px solid var(--ink); border-radius: 11px; background: var(--acid); transform: rotate(-3.5deg); }
+    .file-stage::after { content: "HANDOFF / READY"; position: absolute; right: 8%; top: 8%; z-index: 4; padding: 5px 7px; border: 1px solid var(--ink); border-radius: 2px; background: var(--paper); font-family: var(--mono); font-size: 7px; line-height: 1.3; letter-spacing: 0.055em; transform: rotate(3deg); box-shadow: 2px 2px 0 var(--ink); }
+    .file-card-back { position: absolute; z-index: 0; width: min(72%, 360px); height: 238px; top: 20%; left: 16%; border: 1px solid var(--ink); border-radius: 10px; background: var(--ink); color: var(--paper); transform: rotate(6deg) translate(12px, -5px); }
+    .file-back-label { position: absolute; right: 16px; bottom: 14px; font-family: var(--mono); font-size: 8px; letter-spacing: 0.05em; color: rgba(242, 238, 227, 0.45); }
+    .file-card { position: relative; z-index: 2; width: min(80%, 410px); overflow: hidden; border: 1px solid var(--ink); border-radius: 9px; background: var(--white); box-shadow: 13px 15px 0 rgba(16, 35, 27, 0.11); transform: rotate(1deg); }
+    .file-chrome { display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px; border-bottom: 1px solid var(--line); background: #e9e3d5; }
+    .file-chrome i { width: 5px; height: 5px; border-radius: 50%; background: #a8b1a5; }
+    .file-chrome span { margin-left: 5px; font-family: var(--mono); font-size: 7px; line-height: 1.3; letter-spacing: 0.03em; color: #77837a; }
+    .file-chrome .file-chrome-tag { margin-left: auto; color: #51725c; }
+    .file-content { padding: 17px 17px 15px; }
+    .file-type-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .file-type { display: inline-flex; align-items: center; gap: 5px; padding: 3px 5px; border: 1px solid #b9ccaa; border-radius: 2px; background: #f1f8e6; color: #496c38; font-family: var(--mono); font-size: 7px; line-height: 1.2; letter-spacing: 0.04em; }
+    .file-state { display: inline-flex; align-items: center; gap: 5px; color: #63815d; font-family: var(--mono); font-size: 7px; line-height: 1.2; }
+    .file-state::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #5fa673; }
+    .file-name { margin: 10px 0 13px; font-family: var(--display); font-size: clamp(1.25rem, 2.2vw, 1.65rem); line-height: 1.1; letter-spacing: -0.04em; }
+    .file-code { padding: 9px 10px; border: 1px solid #ded8ca; border-radius: 3px; background: var(--paper); color: #7a857b; font-family: var(--mono); font-size: 8px; line-height: 1.8; }
+    .file-code span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-code .code-key { color: #375a45; }
+    .file-code .code-string { color: #95722d; }
+    .file-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; padding-top: 11px; border-top: 1px dashed #d5cebf; color: #7c887e; font-family: var(--mono); font-size: 7px; line-height: 1.4; letter-spacing: 0.025em; }
+    .file-meta strong { color: #4b6552; font-weight: 500; }
+    .download-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+    .download-row .button { min-height: 39px; font-size: 11px; padding: 0 10px 0 13px; }
+    .download-row .button .btn-icon { width: 21px; height: 21px; }
+    .download-row .file-link { display: inline-flex; align-items: center; min-height: 39px; padding: 0 8px; color: var(--muted); font-size: 11px; font-weight: 600; text-underline-offset: 3px; }
+    .handoff-copy .lead-note { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .handoff-list { display: flex; flex-direction: column; }
+    .handoff-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 18px 0; border-top: 1px solid var(--line-strong); }
+    .handoff-num { padding-top: 2px; font-family: var(--mono); font-size: 9px; line-height: 1.4; color: var(--muted); }
+    .handoff-item h3 { margin: 0 0 4px; font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+    .handoff-item p { margin: 0; max-width: 43ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .handoff-item .mini-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+    .mini-tag { display: inline-flex; align-items: center; padding: 3px 5px; border: 1px solid var(--line); border-radius: 2px; background: rgba(250, 247, 237, 0.5); font-family: var(--mono); font-size: 7px; line-height: 1.3; letter-spacing: 0.025em; color: var(--muted); }
+    .process { padding: clamp(66px, 8vw, 102px) 0 clamp(72px, 8vw, 112px); border-top: 1px solid var(--line); background: var(--paper-deep); }
+    .process-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 42px; margin-bottom: 37px; }
+    .process-head h2 { max-width: 770px; margin: 0; font-size: clamp(2.35rem, 4.5vw, 4rem); line-height: 0.96; letter-spacing: -0.052em; }
+    .process-head p { flex: 0 0 285px; margin: 0 0 3px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .process-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+    .process-step { min-width: 0; padding: 23px 27px 0 0; border-right: 1px solid var(--line); }
+    .process-step + .process-step { padding-left: 27px; }
+    .process-step:last-child { border-right: 0; }
+    .process-num { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 40px; font-family: var(--mono); font-size: 9px; line-height: 1.4; letter-spacing: 0.065em; text-transform: uppercase; color: var(--muted); }
+    .process-num .process-dot { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--ink); }
+    .process-step:first-child .process-dot { background: var(--acid); border-color: var(--ink); }
+    .process-step h3 { margin: 0 0 9px; font-size: clamp(1.45rem, 2.5vw, 2.05rem); line-height: 1.04; letter-spacing: -0.038em; }
+    .process-step p { max-width: 36ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .process-step .step-output { display: flex; align-items: center; gap: 7px; margin-top: 28px; padding-top: 11px; border-top: 1px dashed var(--line-strong); font-family: var(--mono); font-size: 8px; line-height: 1.45; letter-spacing: 0.025em; color: var(--muted); }
+    .process-step .step-output::before { content: "→"; color: var(--ink); }
+    .engagements { padding: clamp(70px, 8vw, 108px) 0; border-top: 1px solid var(--line); background: var(--paper); }
+    .engagements-head { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.55fr); align-items: end; gap: clamp(32px, 6vw, 88px); margin-bottom: 36px; }
+    .engagements-head h2 { max-width: 780px; margin: 0; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.94; letter-spacing: -0.055em; }
+    .engagements-head h2 .marker { position: relative; z-index: 0; display: inline-block; }
+    .engagements-head h2 .marker::after { content: ""; position: absolute; z-index: -1; left: -0.025em; right: -0.04em; bottom: 0.04em; height: 0.17em; background: var(--acid); transform: rotate(-0.7deg); border-radius: 1px; }
+    .engagements-lede { max-width: 42ch; margin: 0 0 4px; color: var(--muted); font-size: 14px; line-height: 1.62; }
+    .engagement-table { border-top: 1px solid var(--ink); }
+    .engagement-row { display: grid; grid-template-columns: 140px minmax(0, 1fr) 190px; align-items: start; gap: clamp(20px, 4vw, 54px); padding: 28px 0; border-bottom: 1px solid var(--line-strong); }
+    .engagement-stage { display: flex; flex-direction: column; gap: 5px; }
+    .engagement-stage span { font-family: var(--mono); font-size: 8px; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .engagement-stage strong { font-family: var(--display); font-size: 1.3rem; font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+    .engagement-body h3 { margin: 0 0 7px; font-family: var(--display); font-size: clamp(1.5rem, 2.2vw, 1.95rem); line-height: 1.02; letter-spacing: -0.042em; }
+    .engagement-body p { max-width: 58ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .engagement-tags { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 11px; color: #3d5448; font-family: var(--mono); font-size: 7.5px; line-height: 1.4; letter-spacing: 0.015em; }
+    .engagement-tags span::before { content: "+"; margin-right: 5px; color: var(--muted); }
+    .engagement-price { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-top: 1px; text-align: right; }
+    .engagement-price .price-label { font-family: var(--mono); font-size: 7.5px; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .engagement-price strong { font-family: var(--display); font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 600; line-height: 1; letter-spacing: -0.045em; }
+    .engagement-price strong em { margin-left: 2px; font-family: var(--mono); font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+    .engagement-price small { font-family: var(--mono); font-size: 8px; line-height: 1.4; letter-spacing: 0.02em; color: var(--muted); }
+    .engagement-foot { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(22px, 4vw, 52px); margin-top: 20px; }
+    .engagement-terms { display: flex; align-items: baseline; gap: 10px; }
+    .engagement-terms > span { flex: 0 0 auto; font-family: var(--mono); font-size: 7.5px; line-height: 1.4; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .engagement-terms p { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.55; }
+    .engagement-fine { max-width: 55ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .engagement-fine strong { color: var(--ink); font-weight: 600; }
+    .contact { padding: clamp(68px, 8vw, 100px) 0; }
+    .contact-card { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(28px, 5vw, 66px); overflow: hidden; padding: clamp(29px, 5vw, 58px); border: 1px solid var(--ink); border-radius: 22px; background: var(--acid); color: var(--ink); }
+    .contact-card::before { content: ""; position: absolute; right: -8%; top: -30%; width: 54%; aspect-ratio: 1; border: 1px solid rgba(16, 35, 27, 0.22); border-radius: 50%; pointer-events: none; }
+    .contact-card::after { content: ""; position: absolute; right: 10%; top: -17%; width: 28%; aspect-ratio: 1; border: 1px solid rgba(16, 35, 27, 0.2); border-radius: 50%; pointer-events: none; }
+    .contact-main, .payment-panel { position: relative; z-index: 1; }
+    .contact-main .eyebrow { color: rgba(16, 35, 27, 0.68); margin-bottom: 25px; }
+    .contact-main .eyebrow .num { border-color: rgba(16, 35, 27, 0.35); color: var(--ink); }
+    .contact-main h2 { max-width: 10ch; margin: 0; font-size: clamp(2.65rem, 5vw, 4.7rem); line-height: 0.91; letter-spacing: -0.06em; }
+    .contact-main .contact-lede { max-width: 43ch; margin: 21px 0 0; color: rgba(16, 35, 27, 0.72); font-size: 14px; line-height: 1.6; }
+    .email-link { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 27px; padding: 13px 13px 13px 16px; border: 1px solid var(--ink); border-radius: 5px; background: var(--ink); color: var(--paper); text-decoration: none; transition: background 0.2s ease, transform 0.2s var(--ease); }
+    .email-link:hover { background: var(--ink-soft); transform: translateY(-2px); }
+    .email-link .email-label { display: block; margin-bottom: 4px; color: var(--acid); font-family: var(--mono); font-size: 8px; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; }
+    .email-link strong { display: block; font-size: clamp(0.8rem, 1.4vw, 0.98rem); font-weight: 600; line-height: 1.35; word-break: break-all; }
+    .email-link .email-arrow { flex: 0 0 auto; width: 29px; height: 29px; display: grid; place-items: center; border-radius: 3px; background: var(--acid); color: var(--ink); }
+    .email-link .email-arrow svg { width: 14px; height: 14px; }
+    .contact-footnote { display: flex; align-items: center; gap: 7px; margin: 15px 0 0; color: rgba(16, 35, 27, 0.57); font-family: var(--mono); font-size: 8px; line-height: 1.5; letter-spacing: 0.02em; }
+    .contact-footnote::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+    .payment-panel { align-self: stretch; padding: 21px; border-radius: 12px; background: var(--ink); color: var(--paper); }
+    .payment-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--dark-line); }
+    .payment-head h3 { margin: 0; font-family: var(--mono); font-size: 8px; font-weight: 500; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; color: var(--acid); }
+    .payment-head span { font-family: var(--mono); font-size: 7.5px; line-height: 1.4; letter-spacing: 0.04em; color: rgba(242, 238, 227, 0.35); }
+    .asset-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0 0; }
+    .asset { display: inline-flex; align-items: center; gap: 5px; padding: 6px 7px; border: 1px solid rgba(242, 238, 227, 0.19); border-radius: 2px; color: rgba(242, 238, 227, 0.82); font-family: var(--mono); font-size: 8px; line-height: 1.2; letter-spacing: 0.02em; }
+    .asset::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--acid); }
+    .asset:nth-child(2)::before { background: var(--amber); }
+    .asset:nth-child(3)::before { background: var(--orange); }
+    .asset small { color: rgba(242, 238, 227, 0.33); font-size: 7px; }
+    .payment-terms { display: flex; flex-direction: column; margin: 12px 0 0; padding: 0; list-style: none; }
+    .payment-term { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--dark-line); }
+    .payment-term:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .payment-term-num { padding-top: 2px; color: rgba(242, 238, 227, 0.45); font-family: var(--mono); font-size: 8px; line-height: 1.4; }
+    .payment-term strong { display: block; margin-bottom: 3px; color: var(--paper); font-size: 12px; font-weight: 650; line-height: 1.4; }
+    .payment-term p { margin: 0; color: rgba(242, 238, 227, 0.64); font-size: 11.5px; line-height: 1.55; }
+    .payment-note { display: flex; gap: 6px; margin-top: 15px; color: rgba(242, 238, 227, 0.52); font-size: 10.5px; line-height: 1.5; }
+    .payment-note strong { color: rgba(242, 238, 227, 0.82); font-weight: 500; white-space: nowrap; }
+    .site-footer { padding: 0 0 26px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .footer-brand { display: flex; align-items: center; gap: 10px; }
+    .footer-brand .brand-mark { width: 28px; height: 28px; border-radius: 6px; }
+    .footer-brand .brand-mark svg { width: 18px; height: 18px; }
+    .footer-brand p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-left: auto; }
+    .footer-links a { color: var(--muted); font-size: 10px; text-decoration: none; }
+    .footer-links a:hover { color: var(--ink); }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 21px; color: #849087; font-family: var(--mono); font-size: 8px; line-height: 1.5; letter-spacing: 0.015em; }
+    .footer-bottom span:last-child { text-align: right; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes enterUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes resultIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes markerPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(200, 241, 105, 0.32); } 50% { box-shadow: 0 0 0 4px rgba(200, 241, 105, 0.1); } }
+    @keyframes loadingBars { 0%, 100% { transform: scaleY(0.55); opacity: 0.5; } 50% { transform: scaleY(1); opacity: 1; } }
+    @media (max-width: 1160px) {
+      .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(340px, 0.78fr); gap: 38px; }
+      .hero h1 { font-size: clamp(3rem, 5.6vw, 4.9rem); }
+      .sim-layout { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
+      .run-content { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
+      .trace-column { padding-left: 16px; padding-right: 14px; }
+      .result-column { padding-left: 15px; padding-right: 15px; }
+      .contact-main h2 { font-size: clamp(2.4rem, 4.5vw, 4rem); }
+      .engagement-row { grid-template-columns: 120px minmax(0, 1fr) 170px; gap: 28px; }
+    }
+    @media (max-width: 1020px) {
+      .container { width: min(100% - 44px, 900px); }
+      .nav-wrap { width: min(100% - 44px, 900px); }
+      .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+      .hero-copy { max-width: 760px; }
+      .hero h1 { font-size: clamp(3.1rem, 7.6vw, 5.5rem); }
+      .console-wrap { max-width: 570px; margin-left: 0; }
+      .reliability-grid { grid-template-columns: 1fr; gap: 27px; }
+      .reliability h2 { max-width: 14ch; }
+      .sim-head { align-items: flex-start; flex-direction: column; gap: 20px; }
+      .sim-intro { flex-basis: auto; max-width: 560px; }
+      .sim-layout { grid-template-columns: 1fr; }
+      .preset-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .field-grid { grid-template-columns: 1fr 1fr; }
+      .run-content { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); min-height: 540px; }
+      .deliverables-head, .process-head { align-items: flex-start; flex-direction: column; gap: 20px; }
+      .deliverables-head .head-note, .process-head p { flex-basis: auto; max-width: 500px; }
+      .handoff-grid { grid-template-columns: 1fr; gap: 33px; }
+      .file-stage { min-height: 373px; max-width: 620px; width: 100%; margin-inline: auto; }
+      .handoff-copy { max-width: 650px; }
+      .contact-card { grid-template-columns: 1fr; gap: 30px; }
+      .contact-main h2 { font-size: clamp(2.9rem, 5.8vw, 4rem); max-width: 14ch; }
+      .payment-panel { max-width: 100%; }
+      .reliability-scale { grid-template-columns: 1fr; gap: 10px; }
+      .engagements-head { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+      .engagements-lede { max-width: 560px; }
+      .engagement-row { grid-template-columns: 110px minmax(0, 1fr) 160px; gap: 22px; }
+      .engagement-foot { grid-template-columns: 1fr; gap: 14px; }
+    }
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+      .header-cta { margin-left: auto; }
+      .site-header { position: relative; }
+      .process-grid { grid-template-columns: 1fr; border-top: 1px solid var(--ink); }
+      .process-step, .process-step + .process-step { padding: 22px 0 24px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .process-step:last-child { border-bottom: 0; }
+      .process-num { margin-bottom: 21px; }
+      .process-step p { max-width: 48ch; }
+      .process-step .step-output { margin-top: 17px; }
+      .run-content { grid-template-columns: 1fr; min-height: 0; }
+      .trace-column { border-right: 0; border-bottom: 1px solid var(--line); }
+      .result-column { min-height: 510px; }
+      .json-panel pre { max-height: 260px; }
+      .engagement-row { grid-template-columns: 1fr; gap: 14px; padding: 23px 0; }
+      .engagement-stage { flex-direction: row; align-items: baseline; gap: 8px; }
+      .engagement-stage strong { font-size: 1.15rem; }
+      .engagement-price { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 7px 9px; padding-top: 11px; border-top: 1px dashed var(--line-strong); text-align: left; }
+      .engagement-price small { margin-left: auto; }
+    }
+    @media (max-width: 640px) {
+      html { scroll-padding-top: 30px; }
+      body { font-size: 16px; }
+      .container, .nav-wrap { width: min(100% - 36px, 560px); }
+      .nav-wrap { height: 66px; }
+      .brand-copy span { display: none; }
+      .brand-copy strong { font-size: 12px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .brand-mark svg { width: 19px; height: 19px; }
+      .header-cta { min-height: 35px; padding-inline: 10px; font-size: 11px; }
+      .header-cta svg { display: none; }
+      .hero { padding: 45px 0 64px; }
+      .hero-eyebrow { margin-bottom: 20px; font-size: 9px; gap: 7px; }
+      .hero-eyebrow .dash { width: 16px; }
+      .hero h1 { max-width: 100%; font-size: clamp(2.8rem, 13.2vw, 4.3rem); line-height: 0.94; letter-spacing: -0.06em; }
+      .hero-lede { margin-top: 23px; font-size: 15.5px; line-height: 1.6; }
+      .hero-actions { flex-direction: column; align-items: stretch; margin-top: 25px; }
+      .hero-actions .button { width: 100%; justify-content: space-between; }
+      .proof-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 13px; margin-top: 27px; padding-top: 15px; }
+      .proof-badges li { font-size: 10px; }
+      .hero-grid { gap: 38px; }
+      .console-wrap::before { inset: 18px -7px -10px 13px; }
+      .console-sticker { top: -17px; right: 9px; font-size: 7px; }
+      .console-body { padding: 18px 17px 15px; }
+      .console-grid { gap: 13px; }
+      .source-tag { max-width: 85px; font-size: 6.5px; }
+      .lead-meta strong { font-size: 17px; }
+      .lead-meta .lead-contact { font-size: 9.5px; }
+      .console-summary p { font-size: 10px; }
+      .console-fail { padding-inline: 17px; font-size: 6.5px; }
+      .reliability { padding: 52px 0 49px; }
+      .reliability-list { grid-template-columns: 1fr; }
+      .reliability-item { padding: 14px 0 16px; }
+      .reliability-item:nth-child(2) { border-top-color: var(--line-strong); }
+      .simulator { padding: 58px 0 37px; }
+      .sim-title h2 { font-size: clamp(2.65rem, 13.5vw, 4rem); }
+      .sim-intro p { font-size: 15.5px; }
+      .sim-layout { gap: 10px; }
+      .control-panel { padding: 14px; }
+      .preset-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .preset { min-height: 76px; padding: 9px; }
+      .preset strong { font-size: 12px; }
+      .preset small { font-size: 10.5px; }
+      .form-head { margin-top: 18px; padding-top: 14px; }
+      .field-grid { grid-template-columns: 1fr; gap: 9px; }
+      .field-wide { grid-column: auto; }
+      .field input, .field textarea { font-size: 16px; }
+      .json-editor { min-height: 250px; font-size: 12px; }
+      .run-panel { border-radius: 12px; }
+      .run-topline { min-height: 43px; padding-inline: 13px; }
+      .run-state { font-size: 9.5px; }
+      .run-meta { font-size: 8.5px; }
+      .trace-column { padding: 17px 14px 17px 15px; }
+      .trace-heading h3 { font-size: 17px; }
+      .trace-node-title { font-size: 13px; }
+      .trace-logs span { font-size: 10px; }
+      .result-column { padding: 17px 14px 16px; min-height: auto; }
+      .result-header h3 { font-size: 25px; }
+      .metric-value { font-size: 23px; }
+      .result-summary { font-size: 14px; }
+      .result-notes li { font-size: 13px; }
+      .sim-note { font-size: 11.5px; }
+      .deliverables { padding: 60px 0 70px; }
+      .deliverables-head, .process-head { margin-bottom: 28px; }
+      .file-stage { min-height: 330px; }
+      .file-card-back { width: 78%; height: 220px; left: 10%; top: 19%; }
+      .file-card { width: 88%; }
+      .file-content { padding: 14px; }
+      .file-name { font-size: 20px; }
+      .file-stage::after { right: 3%; top: 4%; }
+      .download-row { gap: 6px; }
+      .download-row .button { font-size: 10px; }
+      .download-row .file-link { font-size: 10px; }
+      .handoff-item { padding: 15px 0; }
+      .process { padding: 54px 0 62px; }
+      .engagements { padding: 54px 0 60px; }
+      .engagements-head { margin-bottom: 26px; gap: 14px; }
+      .engagements-head h2 { font-size: clamp(2.55rem, 12.5vw, 3.8rem); }
+      .engagements-lede { font-size: 13px; }
+      .engagement-row { padding: 21px 0; gap: 13px; }
+      .engagement-price strong { font-size: 1.65rem; }
+      .engagement-price small { margin-left: 0; }
+      .engagement-terms { flex-direction: column; gap: 3px; }
+      .reliability-scale { padding: 14px; gap: 8px; }
+      .scale-copy strong { font-size: 1.35rem; }
+      .contact { padding: 55px 0 61px; }
+      .contact-card { padding: 25px 20px; border-radius: 16px; }
+      .contact-main h2 { font-size: clamp(2.65rem, 12vw, 3rem); max-width: none; }
+      .contact-main .contact-lede { font-size: 13px; }
+      .email-link { padding: 12px; }
+      .email-link strong { font-size: 12px; }
+      .payment-panel { padding: 16px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; gap: 17px; }
+      .footer-links { margin-left: 0; }
+      .footer-bottom { align-items: flex-start; flex-direction: column; gap: 7px; margin-top: 16px; }
+      .footer-bottom span:last-child { text-align: left; }
+    }
+    @media (max-width: 380px) {
+      .preset-grid { grid-template-columns: 1fr; }
+      .preset { min-height: 70px; }
+      .proof-badges { grid-template-columns: 1fr; }
+      .source-tag { display: none; }
+      .console-grid { grid-template-columns: minmax(0, 1fr) 73px; }
+      .fit-number { font-size: 32px; }
+      .contact-main h2 { font-size: 2.55rem; }
+      .engagements-head h2 { font-size: 2.55rem; }
+      .engagement-row { padding: 20px 0; }
+      .engagement-price { gap: 5px 8px; }
+      .engagement-price strong { font-size: 1.6rem; }
+      .engagement-price small { margin-left: 0; }
+      .engagement-terms { flex-direction: column; gap: 3px; }
+      .reliability-scale { padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="#top" aria-label="Abdisamad Bashir, home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter">
+            <rect x="3.5" y="4" width="5" height="5"></rect>
+            <rect x="15.5" y="15" width="5" height="5"></rect>
+            <path d="M8.5 6.5h4.2a4 4 0 0 1 4 4V15M6.3 9v5.8a3.2 3.2 0 0 0 3.2 3.2h3.5"></path>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>Abdisamad Bashir</strong>
+          <span>Agency lead infrastructure</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#simulator">Live demo</a>
+        <a href="#deliverables">What you get</a>
+        <a href="#process">Process</a>
+        <a href="#engagements">Engagements</a>
+        <a href="#contact">Payment</a>
+      </nav>
+      <a class="header-cta" href="#contact">
+        Book a pilot
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"></path></svg>
+      </a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow"><span class="live-dot" aria-hidden="true"></span> White-label backend &amp; AI lead pipelines <span class="dash" aria-hidden="true"></span> Paid ads · GHL · HubSpot</p>
+          <h1 id="hero-title">Your ads bring the lead. <br><span class="marker">Your backend</span> <span class="h1-tail">keeps it.</span></h1>
+          <p class="hero-lede">I build white-label backend and AI lead-pipeline architecture for paid-ads, GoHighLevel, and HubSpot agencies. Fault-tolerant n8n workflows &mdash; schema validation, deduplication, retry/backoff, AI qualification and routing, and companion error workflows &mdash; delivered as clean&nbsp;<span class="inline-mono">.json</span> exports with setup notes.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#simulator">
+              See the live pipeline
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v11M3.7 8.7 8 13l4.3-4.3"></path></svg>
+              </span>
+            </a>
+            <a class="button button-secondary" href="#contact">
+              Book a pilot
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"></path></svg>
+            </a>
+          </div>
+          <ul class="proof-badges" aria-label="Proof points">
+            <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 8.3 3 3 7-7"></path></svg>White-label .json exports</li>
+            <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.4-3.5M13 2v3.5H9.5"></path></svg>GHL / HubSpot-ready</li>
+            <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5h6.5V10M10 3.5 3.5 10"></path><path d="M3.5 12.5h4"></path></svg>Schema guard + dedupe</li>
+            <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5.5"></circle><path d="M8 5v6M5 8h6"></path></svg>USDC / USDT / BTC</li>
+          </ul>
+        </div>
+        <div class="hero-visual">
+          <div class="console-wrap" aria-label="Sample agency lead intake system preview">
+            <div class="console-sticker">Error workflow <span aria-hidden="true">/</span> attached</div>
+            <div class="console">
+              <div class="console-head">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="console-file">agency-intake.production</span>
+                <span class="console-live">Live sample</span>
+              </div>
+              <div class="console-body">
+                <div class="lead-brief">
+                  <div class="lead-monogram" aria-hidden="true">CR</div>
+                  <div class="lead-meta">
+                    <span class="mini-label">Client / North Peak Roofing</span>
+                    <strong>Cedar Ridge Properties</strong>
+                    <span class="lead-contact">Marcus Bell · marcus@cedarridge.com</span>
+                  </div>
+                  <span class="source-tag">Google Ads<br>/ quote form</span>
+                </div>
+                <div class="console-grid">
+                  <div class="node-feed" aria-label="Simplified execution path">
+                    <div class="node-row done">
+                      <span class="node-dot" aria-hidden="true">✓</span>
+                      <span class="node-info"><strong>Webhook / ad form</strong><small>POST /webhook/agency-intake</small></span>
+                      <span class="node-status">200</span>
+                    </div>
+                    <div class="node-row done">
+                      <span class="node-dot" aria-hidden="true">✓</span>
+                      <span class="node-info"><strong>Normalize + dedupe</strong><small>1 valid · unique submission</small></span>
+                      <span class="node-status">unique</span>
+                    </div>
+                    <div class="node-row done">
+                      <span class="node-dot" aria-hidden="true">✓</span>
+                      <span class="node-info"><strong>AI qualification</strong><small>Strict JSON · fit 92</small></span>
+                      <span class="node-status">valid</span>
+                    </div>
+                    <div class="node-row done">
+                      <span class="node-dot" aria-hidden="true">✓</span>
+                      <span class="node-info"><strong>Route + CRM sync</strong><small>HOT → client CRM + #client-leads</small></span>
+                      <span class="node-status">synced</span>
+                    </div>
+                  </div>
+                  <div class="fit-panel">
+                    <span class="mini-label">Fit score</span>
+                    <div class="fit-number">92<span>/100</span></div>
+                    <div class="fit-meter" aria-hidden="true"><i></i></div>
+                    <span class="hot-pill">HOT</span>
+                  </div>
+                </div>
+                <div class="console-summary">
+                  <span class="mini-label">AI qualification / strict JSON</span>
+                  <p>Property manager at Cedar Ridge Properties requesting a three-property roofing quote before storm season, with a site visit needed this week.</p>
+                  <div class="summary-actions"><span>Client CRM synced</span><span>#client-leads alert</span></div>
+                </div>
+              </div>
+              <div class="console-fail">
+                <span><strong>Failure path</strong> / Error Workflow</span>
+                <span class="armed">Armed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="reliability" aria-labelledby="reliability-title">
+      <div class="container reliability-grid">
+        <div>
+          <p class="eyebrow"><span class="num">01</span> Where agency builds leak</p>
+          <h2 id="reliability-title">The lead was fine. <span class="marker">The handoff</span> wasn't.</h2>
+          <p class="reliability-intro">Paid-ad leads rarely disappear in the ad account. They disappear between the form, the webhook, the CRM, and the person who was supposed to follow up.</p>
+        </div>
+        <div class="reliability-list">
+          <article class="reliability-item"><span class="reliability-num">01</span><div><h3>Dropped ad and form leads</h3><p>A GHL connection times out or a field map drifts. The form says &ldquo;new lead&rdquo;; the CRM says nothing. The campaign takes the blame.</p></div></article>
+          <article class="reliability-item"><span class="reliability-num">02</span><div><h3>Duplicate CRM contacts</h3><p>A retried submission becomes two contacts, two owners, two follow-ups. Dedupe has to happen before enrichment, not after.</p></div></article>
+          <article class="reliability-item"><span class="reliability-num">03</span><div><h3>Silent 429s and 503s</h3><p>Rate limits, expired tokens, and brittle endpoints fail quietly. Without bounded retries and an error owner, nobody knows until the lead is cold.</p></div></article>
+          <article class="reliability-item"><span class="reliability-num">04</span><div><h3>The manual triage tax</h3><p>Someone reads, tags, and routes every lead by hand. Speed-to-lead slips, and your account manager becomes a human webhook.</p></div></article>
+        </div>
+        <div class="reliability-scale">
+          <div class="scale-copy">
+            <span class="scale-label">The agency advantage /</span>
+            <strong>Build once. Parameterize. Ship the next sub-account.</strong>
+          </div>
+          <div class="scale-detail">
+            <p>Field maps, client endpoints, routing rules, and alert channels are variables &mdash; not a rebuild. Reuse the core system without adding a full-time backend engineer.</p>
+            <div class="scale-points"><span>Field maps</span><span>Client endpoints</span><span>Shared error workflow</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="simulator" id="simulator" aria-labelledby="simulator-title">
+      <div class="container">
+        <div class="sim-head">
+          <div class="sim-title">
+            <p class="eyebrow"><span class="num">02</span> Interactive demo</p>
+            <h2 id="simulator-title">Run the pipeline.<br><em>Then try to break it.</em></h2>
+          </div>
+          <div class="sim-intro">
+            <p>Pick a client-side failure, edit the payload, and watch validation, idempotency, AI routing, and retries report in. About two seconds; no API keys or live pipeline calls.</p>
+            <span class="sim-flag">Local simulation · no agency credentials</span>
+          </div>
+        </div>
+        <div class="sim-layout">
+          <div class="control-panel">
+            <div class="panel-head">
+              <span class="panel-label">01 / Choose a failure</span>
+              <span class="panel-note">4 agency test cases</span>
+            </div>
+            <div class="preset-grid" role="group" aria-label="Scenario presets">
+              <button class="preset" type="button" data-preset="happy" aria-pressed="false">
+                <span class="preset-top"><span class="preset-num">01</span><span class="preset-signal" data-signal="green" aria-hidden="true"></span></span>
+                <strong>Valid ad lead</strong>
+                <small>Normalize, qualify, sync</small>
+              </button>
+              <button class="preset" type="button" data-preset="retry" aria-pressed="false">
+                <span class="preset-top"><span class="preset-num">02</span><span class="preset-signal" data-signal="orange" aria-hidden="true"></span></span>
+                <strong>API 429 / 503</strong>
+                <small>Backoff, then alert</small>
+              </button>
+              <button class="preset" type="button" data-preset="duplicate" aria-pressed="false">
+                <span class="preset-top"><span class="preset-num">03</span><span class="preset-signal" data-signal="yellow" aria-hidden="true"></span></span>
+                <strong>Duplicate submission</strong>
+                <small>Blocked at idempotency</small>
+              </button>
+              <button class="preset" type="button" data-preset="missing" aria-pressed="false">
+                <span class="preset-top"><span class="preset-num">04</span><span class="preset-signal" data-signal="red" aria-hidden="true"></span></span>
+                <strong>Missing / bad field</strong>
+                <small>Quarantined, not dispatched</small>
+              </button>
+            </div>
+            <p class="preset-help">A preset loads a realistic sample payload and runs the trace instantly.</p>
+            <div class="form-head">
+              <span class="panel-label">02 / Inspect the intake payload</span>
+              <div class="mode-switch" role="group" aria-label="Input mode">
+                <button type="button" id="modeForm" aria-pressed="true">Fields</button>
+                <button type="button" id="modeJson" aria-pressed="false">JSON</button>
+              </div>
+            </div>
+            <form id="leadForm" novalidate>
+              <div id="fieldsView">
+                <div class="field-grid">
+                  <label class="field" for="leadName">
+                    <span class="field-label">Contact name <small>optional</small></span>
+                    <input id="leadName" name="name" type="text" autocomplete="off" spellcheck="false" placeholder="Marcus Bell">
+                  </label>
+                  <label class="field" for="leadEmail">
+                    <span class="field-label">Work email <small>if no company</small></span>
+                    <input id="leadEmail" name="email" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="marcus@cedarridge.com">
+                  </label>
+                  <label class="field" for="leadCompany">
+                    <span class="field-label">Company / account</span>
+                    <input id="leadCompany" name="company" type="text" autocomplete="off" spellcheck="false" placeholder="Cedar Ridge Properties">
+                  </label>
+                  <label class="field" for="leadSource">
+                    <span class="field-label">Lead source</span>
+                    <input id="leadSource" name="source" type="text" autocomplete="off" spellcheck="false" placeholder="Google Ads / quote form">
+                  </label>
+                  <label class="field field-wide" for="leadMessage">
+                    <span class="field-label">Message / campaign context <small>optional</small></span>
+                    <textarea id="leadMessage" name="message" rows="3" placeholder="What did the lead ask for?"></textarea>
+                  </label>
+                  <label class="field field-wide" for="leadEvent">
+                    <span class="field-label">Submission ID <small>used by the dedupe guard</small></span>
+                    <input id="leadEvent" name="event_id" type="text" autocomplete="off" spellcheck="false" placeholder="sub_cr_1042">
+                  </label>
+                </div>
+                <p class="field-hint">At least one of work email or company/account is required.</p>
+              </div>
+              <div id="jsonView" hidden>
+                <label class="sr-only" for="payloadJson">Incoming JSON payload</label>
+                <textarea class="json-editor" id="payloadJson" spellcheck="false" aria-describedby="jsonHint"></textarea>
+                <p class="field-hint" id="jsonHint">Edit the object directly. The guard validates it when you run.</p>
+              </div>
+              <p class="form-error" id="formError" role="alert" hidden></p>
+              <button class="run-button" type="submit" id="runButton">
+                <span id="runButtonLabel">Run simulation</span>
+                <span class="run-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.2 13 8l-8 4.8V3.2Z"></path></svg></span>
+              </button>
+            </form>
+          </div>
+          <div class="run-panel" id="runPanel" data-state="preview">
+            <div class="run-topline">
+              <div class="run-state"><span class="run-led" aria-hidden="true"></span><span id="runStatus" aria-live="polite">Sample preview</span></div>
+              <span class="run-meta" id="runMeta">VALID AD LEAD · 1.8s simulated</span>
+            </div>
+            <div class="run-content">
+              <div class="trace-column">
+                <div class="trace-heading">
+                  <h3>Execution trace</h3>
+                  <span>5 steps + error</span>
+                </div>
+                <div class="trace-list" id="traceList"></div>
+              </div>
+              <div class="result-column" id="resultColumn" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-note">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"></rect><path d="M5.5 7V5a2.5 2.5 0 1 1 5 0v2"></path></svg>
+          <p><strong>Simulation note.</strong> These runs happen locally in your browser using sample data. No agency credentials, live API requests, CRM writes, or Slack messages are involved. The downloadable n8n JSON is the production starting point.</p>
+        </div>
+      </div>
+    </section>
+    <section class="deliverables" id="deliverables" aria-labelledby="deliverables-title">
+      <div class="container">
+        <div class="deliverables-head">
+          <div>
+            <p class="eyebrow"><span class="num">03</span> White-label handoff</p>
+            <h2 id="deliverables-title">The build your client thinks you have.</h2>
+          </div>
+          <p class="head-note">Your brand goes on the handoff. The architecture stays behind it. No credentials, no client data, no dependency on me to keep it running.</p>
+        </div>
+        <div class="handoff-grid">
+          <div class="file-stage" aria-label="Example handoff packet">
+            <div class="file-card-back" aria-hidden="true"><span class="file-back-label">ERROR WORKFLOW · JSON</span></div>
+            <div class="file-card">
+              <div class="file-chrome" aria-hidden="true">
+                <i></i><i></i><i></i>
+                <span>handoff / 001</span>
+                <span class="file-chrome-tag">ready</span>
+              </div>
+              <div class="file-content">
+                <div class="file-type-row">
+                  <span class="file-type">JSON / n8n</span>
+                  <span class="file-state">credential-free</span>
+                </div>
+                <div class="file-name">lead-triage-main.json</div>
+                <div class="file-code" aria-hidden="true">
+                  <span><span class="code-key">"name"</span>: <span class="code-string">"Agency Lead Intake - Self-Healing Pipeline"</span>,</span>
+                  <span><span class="code-key">"nodes"</span>: 12,</span>
+                  <span><span class="code-key">"errorWorkflow"</span>: <span class="code-string">"lead-triage-error-v1"</span></span>
+                </div>
+                <div class="file-meta"><span><strong>5</strong> failure checks</span><span>v1.0 / import-ready</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="handoff-copy">
+            <p class="lead-note">You receive the exported workflow itself, not a screenshot of one. Import it, wire the services, and keep the guardrails. Delivered under your brand.</p>
+            <div class="handoff-list">
+              <article class="handoff-item">
+                <span class="handoff-num">01</span>
+                <div>
+                  <h3>White-label n8n JSON</h3>
+                  <p>The main workflow plus the companion Error Workflow. Placeholder endpoints, zero credentials, and no agency-of-record lock-in.</p>
+                  <div class="mini-tags"><span class="mini-tag">webhook</span><span class="mini-tag">validation</span><span class="mini-tag">dedupe</span><span class="mini-tag">AI schema</span><span class="mini-tag">retry</span></div>
+                </div>
+              </article>
+              <article class="handoff-item">
+                <span class="handoff-num">02</span>
+                <div>
+                  <h3>Field maps + setup notes</h3>
+                  <p>Import, connect your keys, map GHL or HubSpot fields, and run the included test payloads. Written so either team can own it.</p>
+                  <div class="mini-tags"><span class="mini-tag">README</span><span class="mini-tag">field map</span><span class="mini-tag">test payloads</span></div>
+                </div>
+              </article>
+              <article class="handoff-item">
+                <span class="handoff-num">03</span>
+                <div>
+                  <h3>Failure protection</h3>
+                  <p>Schema guard, idempotency, retry/backoff, and an error alert with the execution ID. Bad inputs or rate limits do not fail silently.</p>
+                </div>
+              </article>
+            </div>
+            <div class="download-row">
+              <a class="button button-primary" href="workflows/lead-triage-main.json" download>
+                Download main .json
+                <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8M4.8 7 8 10.2 11.2 7M3 13h10"></path></svg></span>
+              </a>
+              <a class="file-link" href="workflows/lead-triage-error.json" download>Error workflow .json</a>
+              <a class="file-link" href="README.md">Setup README</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="process" id="process" aria-labelledby="process-title">
+      <div class="container">
+        <div class="process-head">
+          <div>
+            <p class="eyebrow"><span class="num">04</span> How we work</p>
+            <h2 id="process-title">Scope tight. Test the ugly paths. Hand off clean.</h2>
+          </div>
+          <p>Plain steps, fixed checkpoints. You know what is being built before it starts, and exactly what your agency receives at the end.</p>
+        </div>
+        <div class="process-grid">
+          <article class="process-step">
+            <div class="process-num"><span>Step 01 / Scope</span><span class="process-dot" aria-hidden="true"></span></div>
+            <h3>Lock the edges.</h3>
+            <p>Trigger, field maps, CRM routing, failure owner, and milestone dates get written into a short scope. No fuzzy handshake.</p>
+            <div class="step-output">Scope brief + fixed USD quote</div>
+          </article>
+          <article class="process-step">
+            <div class="process-num"><span>Step 02 / Build &amp; test</span><span class="process-dot" aria-hidden="true"></span></div>
+            <h3>Test the bad days.</h3>
+            <p>Run the normal ad lead, missing fields, duplicate form submissions, and 429/503s. Client-specific field maps get tested before handoff.</p>
+            <div class="step-output">Working workflow + test evidence</div>
+          </article>
+          <article class="process-step">
+            <div class="process-num"><span>Step 03 / Hand off</span><span class="process-dot" aria-hidden="true"></span></div>
+            <h3>Make it boring.</h3>
+            <p>You get clean .json exports, setup notes, a credential checklist, and the test payloads. White-label, documented, and yours to clone.</p>
+            <div class="step-output">.json + setup notes + tests</div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="engagements" id="engagements" aria-labelledby="engagements-title">
+      <div class="container">
+        <div class="engagements-head">
+          <div>
+            <p class="eyebrow"><span class="num">05</span> Engagements</p>
+            <h2 id="engagements-title">Start with one pipeline.<br><span class="marker">Scale the system.</span></h2>
+          </div>
+          <p class="engagements-lede">Fixed-scope builds in USD, delivered under your brand. Start with the leak that is costing a client the most, then reuse the architecture across sub-accounts.</p>
+        </div>
+        <div class="engagement-table">
+          <article class="engagement-row">
+            <div class="engagement-stage"><span>Phase 1</span><strong>Pilot</strong></div>
+            <div class="engagement-body">
+              <h3>One pipeline, hardened.</h3>
+              <p>One lead path end to end: paid-ad or form intake, normalize, validate, dedupe, retry, AI qualify, and route to a single client CRM. Includes the companion error workflow.</p>
+              <div class="engagement-tags"><span>1 workflow + error workflow</span><span>GHL or HubSpot destination</span></div>
+            </div>
+            <div class="engagement-price">
+              <span class="price-label">From</span>
+              <strong>$1,500</strong>
+              <small>7&ndash;10 day build</small>
+            </div>
+          </article>
+          <article class="engagement-row">
+            <div class="engagement-stage"><span>Phase 2</span><strong>System</strong></div>
+            <div class="engagement-body">
+              <h3>The full agency stack.</h3>
+              <p>Three to six connected workflows for a repeatable offer: multiple ad intakes, sub-account field maps, AI qualification, routing, nurture, and shared failure handling.</p>
+              <div class="engagement-tags"><span>3&ndash;6 workflows</span><span>Parameterized for sub-accounts</span></div>
+            </div>
+            <div class="engagement-price">
+              <span class="price-label">From</span>
+              <strong>$4,500</strong>
+              <small>2&ndash;4 week build</small>
+            </div>
+          </article>
+          <article class="engagement-row">
+            <div class="engagement-stage"><span>Ongoing</span><strong>Monitor</strong></div>
+            <div class="engagement-body">
+              <h3>Keep it boring.</h3>
+              <p>Optional after handoff: failure triage, field-map changes, small workflow updates, and a monthly health check. Month-to-month &mdash; no open-ended retainer.</p>
+              <div class="engagement-tags"><span>Failure triage</span><span>Monthly health check</span></div>
+            </div>
+            <div class="engagement-price">
+              <span class="price-label">From</span>
+              <strong>$600 <em>/ mo</em></strong>
+              <small>Month-to-month</small>
+            </div>
+          </article>
+        </div>
+        <div class="engagement-foot">
+          <div class="engagement-terms">
+            <span>Milestone terms /</span>
+            <p><strong>50% upfront. 50% on delivery</strong> of the .json exports and setup notes.</p>
+          </div>
+          <p class="engagement-fine">Starting points shown. Final quote is fixed after a short scope review. USD-denominated and settled in <strong>USDC, USDT, or BTC</strong>; client covers network fees.</p>
+        </div>
+      </div>
+    </section>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="contact-card">
+          <div class="contact-main">
+            <p class="eyebrow"><span class="num">06</span> Contact &amp; payment</p>
+            <h2 id="contact-title">Send the intake that keeps breaking.</h2>
+            <p class="contact-lede">Tell me where the handoff leaks &mdash; paid-ad form, GHL workflow, or HubSpot sync. I&rsquo;ll reply with a fixed scope, the milestone price, and the exact delivery list.</p>
+            <a class="email-link" href="mailto:abdisamadbashir14@gmail.com?subject=Agency%20pipeline%20build%20request">
+              <span>
+                <span class="email-label">Email / fastest route</span>
+                <strong>abdisamadbashir14@gmail.com</strong>
+              </span>
+              <span class="email-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path></svg></span>
+            </a>
+            <p class="contact-footnote">No discovery-call funnel. Send the failure.</p>
+          </div>
+          <aside class="payment-panel" aria-label="Payment terms">
+            <div class="payment-head">
+              <h3>Settlement terms</h3>
+              <span>USD-denominated</span>
+            </div>
+            <div class="asset-row" aria-label="Accepted assets">
+              <span class="asset">USDC <small>Base / ETH</small></span>
+              <span class="asset">USDT <small>TRON / ETH</small></span>
+              <span class="asset">BTC <small>Bitcoin</small></span>
+            </div>
+            <ol class="payment-terms">
+              <li class="payment-term"><span class="payment-term-num">01</span><div><strong>Invoice or payment link.</strong><p>I issue an invoice with a payment link, or share the exact receiving address and network per milestone once scope is agreed.</p></div></li>
+              <li class="payment-term"><span class="payment-term-num">02</span><div><strong>50% upfront / 50% on delivery.</strong><p>Deposit starts the build and tests. Balance is due when the .json exports and setup notes are delivered. Larger systems can be split into phase milestones.</p></div></li>
+              <li class="payment-term"><span class="payment-term-num">03</span><div><strong>Network fees are yours.</strong><p>Quotes stay in USD. The crypto amount is calculated at settlement; wallet and network are confirmed in writing. Client covers network fees.</p></div></li>
+            </ol>
+            <p class="payment-note"><strong>No surprises:</strong> no payment is requested until scope and price are agreed. No open-ended hourly.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter">
+              <rect x="3.5" y="4" width="5" height="5"></rect>
+              <rect x="15.5" y="15" width="5" height="5"></rect>
+              <path d="M8.5 6.5h4.2a4 4 0 0 1 4 4V15M6.3 9v5.8a3.2 3.2 0 0 0 3.2 3.2h3.5"></path>
+            </svg>
+          </span>
+          <p>White-label lead infrastructure.<br>n8n JSON, error workflows, calm handoffs.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="#simulator">Demo</a>
+          <a href="#deliverables">Handoff</a>
+          <a href="#process">Process</a>
+          <a href="#engagements">Engagements</a>
+          <a href="mailto:abdisamadbashir14@gmail.com">Email</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Abdisamad Bashir</span>
+        <span>Built to fail loudly, not silently.</span>
+      </div>
+    </div>
+  </footer>
+  <script>
+(function () {
+  "use strict";
+
+  var NODES = [
+    { id: "webhook", tag: "01", title: "Webhook / ad form", subtitle: "POST /webhook/agency-intake" },
+    { id: "guard", tag: "02", title: "Normalize + dedupe guard", subtitle: "Field map · 24h idempotency cache" },
+    { id: "enrich", tag: "03", title: "Enrichment API", subtitle: "429 / 503 · 3 attempts with backoff" },
+    { id: "ai", tag: "04", title: "AI qualification", subtitle: "Strict JSON · fit + routing signals" },
+    { id: "dispatch", tag: "05", title: "Route + CRM sync", subtitle: "Fit threshold · client pipeline" },
+    { id: "error", tag: "E", title: "Global error workflow", subtitle: "Error Trigger → #agency-ops" }
+  ];
+
+  var PRESETS = {
+    happy: {
+      lead: {
+        name: "Marcus Bell",
+        email: "marcus@cedarridge.com",
+        company: "Cedar Ridge Properties",
+        source: "Google Ads / quote form",
+        message: "Commercial roofing quote for three properties before storm season. Need a site visit this week and a fixed proposal.",
+        event_id: "sub_cr_1042"
+      }
+    },
+    retry: {
+      lead: {
+        name: "Elena Voss",
+        email: "elena@harbordental.co",
+        company: "Harbor Dental Group",
+        source: "Meta Ads / new patient",
+        message: "New patient with an urgent molar issue. Requesting the earliest appointment at the downtown clinic this week.",
+        event_id: "sub_hd_2210"
+      }
+    },
+    duplicate: {
+      lead: {
+        name: "Marcus Bell",
+        email: "marcus@cedarridge.com",
+        company: "Cedar Ridge Properties",
+        source: "Google Ads / quote form",
+        message: "Commercial roofing quote for three properties before storm season. Need a site visit this week and a fixed proposal.",
+        event_id: "sub_cr_1042"
+      }
+    },
+    missing: {
+      lead: {
+        name: "Lena Ortiz",
+        email: "",
+        company: "",
+        source: "TikTok lead form",
+        message: "Saw the ad. Interested in a quote for our clinic build-out. Call me.",
+        event_id: "sub_lo_044"
+      }
+    }
+  };
+
+  var HAPPY_TRIAGE = {
+    intent: "pricing_question",
+    fit_score: 92,
+    urgency: "high",
+    summary: "Property manager at Cedar Ridge Properties requesting a three-property roofing quote before storm season, with a site visit needed this week.",
+    next_steps: ["Book the site visit within one business hour", "Send the commercial portfolio checklist"]
+  };
+
+  var DURATIONS = { hot: "1.8s", nurture: "1.9s", duplicate: "0.4s", quarantine: "0.3s", failure: "2.6s" };
+  var STATE_LABELS = {
+    hot: { state: "success", label: "Run complete · hot route" },
+    nurture: { state: "success", label: "Run complete · nurture route" },
+    duplicate: { state: "warn", label: "Duplicate absorbed" },
+    quarantine: { state: "warn", label: "Quarantined for review" },
+    failure: { state: "error", label: "Retries exhausted · alert sent" }
+  };
+  var INTENT_LABELS = {
+    demo_request: "Demo request",
+    pricing_question: "Quote request",
+    support_request: "Support request",
+    partnership: "Partnership / integration",
+    general_inquiry: "General inquiry"
+  };
+  var INTENT_SUMMARIES = {
+    demo_request: "a demo",
+    pricing_question: "a quote",
+    support_request: "support",
+    partnership: "a partnership",
+    general_inquiry: "a build"
+  };
+  var EMAIL_RE = /^[^@ ]+@[^@ ]+[.][^@ ]+$/;
+  var FREE_DOMAINS = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "protonmail.com", "icloud.com"];
+  var SEEN = new Map();
+  var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+  var form = document.getElementById("leadForm");
+  var resultColumn = document.getElementById("resultColumn");
+  var traceList = document.getElementById("traceList");
+  var runPanel = document.getElementById("runPanel");
+  var runStatus = document.getElementById("runStatus");
+  var runMeta = document.getElementById("runMeta");
+  var runButton = document.getElementById("runButton");
+  var runButtonLabel = document.getElementById("runButtonLabel");
+  var formError = document.getElementById("formError");
+  var fieldsView = document.getElementById("fieldsView");
+  var jsonView = document.getElementById("jsonView");
+  var payloadJson = document.getElementById("payloadJson");
+  var modeForm = document.getElementById("modeForm");
+  var modeJson = document.getElementById("modeJson");
+  var leadName = document.getElementById("leadName");
+  var leadEmail = document.getElementById("leadEmail");
+  var leadCompany = document.getElementById("leadCompany");
+  var leadSource = document.getElementById("leadSource");
+  var leadMessage = document.getElementById("leadMessage");
+  var leadEvent = document.getElementById("leadEvent");
+  var activePreset = null;
+  var inputMode = "form";
+  var isRunning = false;
+  var runSequence = 0;
+  var runCount = 0;
+  var currentJsonText = "";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clone(value) { return JSON.parse(JSON.stringify(value)); }
+  function pad2(value) { return String(value).padStart(2, "0"); }
+  function formatClock(iso) {
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) return "earlier today";
+    return pad2(date.getUTCHours()) + ":" + pad2(date.getUTCMinutes()) + ":" + pad2(date.getUTCSeconds()) + " UTC";
+  }
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function (character) { return ESC[character]; });
+  }
+  function hasValue(value) {
+    return value !== undefined && value !== null && typeof value !== "object" && String(value).trim() !== "";
+  }
+  function pickValue(object, keys) {
+    for (var i = 0; i < keys.length; i += 1) {
+      if (hasValue(object[keys[i]])) return String(object[keys[i]]).trim();
+    }
+    return "";
+  }
+  function findPresetLead(name) {
+    if (!PRESETS[name]) return null;
+    return clone(PRESETS[name].lead);
+  }
+
+  function normalizeLead(raw) {
+    var data = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
+    if (data.body && typeof data.body === "object" && !Array.isArray(data.body)) {
+      var body = data.body;
+      if (body.name || body.full_name || body.email || body.company || body.message || body.event_id) data = body;
+    }
+    var lead = {
+      name: pickValue(data, ["name", "full_name", "fullName", "contact_name"]),
+      email: pickValue(data, ["email", "work_email", "workEmail"]).toLowerCase(),
+      company: pickValue(data, ["company", "company_name", "companyName", "organization"]),
+      source: pickValue(data, ["source", "channel", "utm_source"]) || "API",
+      message: pickValue(data, ["message", "notes", "comment", "description"]),
+      event_id: pickValue(data, ["event_id", "eventId", "event", "id"])
+    };
+    return lead;
+  }
+
+  function validateLead(lead) {
+    var errors = [];
+    if (!lead.email && !lead.company) errors.push("At least one of work email or company/account is required.");
+    if (lead.email && !EMAIL_RE.test(lead.email)) errors.push("Email must be a valid address.");
+    if (lead.name.length > 120) errors.push("Name must be 120 characters or fewer.");
+    if (lead.message.length > 4000) errors.push("Message must be 4,000 characters or fewer.");
+    return errors;
+  }
+
+  function hashString(value) {
+    var hash = 2166136261;
+    for (var i = 0; i < value.length; i += 1) {
+      hash ^= value.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(36);
+  }
+
+  function idempotencyKey(lead) {
+    var canonical = (lead.email || "no-email") + "|" + (lead.event_id || lead.company || "no-event");
+    return "idem_" + hashString(canonical).slice(0, 8) + hashString(canonical + "|lead").slice(0, 4);
+  }
+
+  function includesAny(text, terms) {
+    for (var i = 0; i < terms.length; i += 1) {
+      if (text.indexOf(terms[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function detectIntent(text) {
+    var lower = text.toLowerCase();
+    if (includesAny(lower, ["demo", "walkthrough", "show me", "see it"])) return "demo_request";
+    if (includesAny(lower, ["pricing", "price", "quote", "cost", "budget"])) return "pricing_question";
+    if (includesAny(lower, ["support", "help", "broken", "bug", "issue"])) return "support_request";
+    if (includesAny(lower, ["partner", "integration", "api sync", "sync"])) return "partnership";
+    return "general_inquiry";
+  }
+
+  function simulateTriage(lead) {
+    var text = (lead.company + " " + lead.source + " " + lead.message).toLowerCase();
+    var message = lead.message.toLowerCase();
+    var score = 57;
+    if (lead.company) score += 7;
+    if (lead.email) score += 4;
+    if (lead.message.length > 60) score += 4;
+    if (lead.message.length > 160) score += 3;
+    if (includesAny(text, ["budget", "approved", "decision", "procurement", "contract"])) score += 9;
+    if (includesAny(text, ["demo", "pricing", "quote", "pilot", "rollout"])) score += 5;
+    if (includesAny(message, ["asap", "urgent", "this week", "today", "q1", "q2", "q3", "q4"])) score += 4;
+    if (!lead.company) score -= 5;
+    var domain = lead.email.split("@")[1] || "";
+    if (domain && FREE_DOMAINS.indexOf(domain) !== -1) score -= 2;
+    score = Math.max(35, Math.min(96, score));
+
+    var urgency = "low";
+    if (includesAny(text, ["asap", "urgent", "this week", "today", "deadline", "budget approved"])) urgency = "high";
+    else if (includesAny(text, ["this month", "next month", "q1", "q2", "q3", "q4", "evaluating", "planning"])) urgency = "medium";
+
+    var intent = detectIntent(lead.message + " " + lead.company);
+    var company = lead.company || "the inbound company";
+    var who = lead.name || "The prospect";
+    var summary = who + " at " + company + " is asking about " + (INTENT_SUMMARIES[intent] || "a build") + ".";
+    if (lead.message) {
+      var detail = lead.message.length > 150 ? lead.message.slice(0, 147).trim() + "..." : lead.message;
+      summary += " " + detail;
+    }
+    if (summary.length > 280) summary = summary.slice(0, 277).trim() + "...";
+
+    var next = [];
+    if (intent === "demo_request") next = ["Offer two demo slots this week", "Send a short pricing outline"];
+    else if (intent === "pricing_question") next = ["Send the quote outline", "Ask about properties and timing"];
+    else if (intent === "support_request") next = ["Ask for the failing workflow and logs", "Offer a scoped fix"];
+    else if (intent === "partnership") next = ["Clarify the integration surface", "Send a technical scope question"];
+    else next = ["Ask one qualifying question", "Offer a short scoping call"];
+    if (score >= 75) next.unshift("Reply within one business hour");
+    else next.push("Add to the 14-day nurture sequence");
+
+    return {
+      intent: intent,
+      fit_score: score,
+      urgency: urgency,
+      summary: summary,
+      next_steps: next.slice(0, 3)
+    };
+  }
+
+  function makeScenario(rawInput, options) {
+    var opts = options || {};
+    var lead = normalizeLead(rawInput);
+    var errors = validateLead(lead);
+    var key = idempotencyKey(lead);
+    var kind = "";
+    var triage = null;
+    var firstSeenAt = "";
+
+    if (opts.preset === "retry") kind = "failure";
+    else if (opts.preset === "duplicate") kind = "duplicate";
+    else if (opts.preset === "missing") kind = "quarantine";
+    else if (errors.length) kind = "quarantine";
+    else if (opts.preset === "happy") { triage = clone(HAPPY_TRIAGE); kind = "hot"; }
+    else if (SEEN.has(key)) kind = "duplicate";
+    else {
+      triage = opts.preset === "happy" ? clone(HAPPY_TRIAGE) : simulateTriage(lead);
+      kind = triage.fit_score >= 75 ? "hot" : "nurture";
+    }
+
+    if (kind === "hot" || kind === "nurture") {
+      triage = opts.preset === "happy" ? clone(HAPPY_TRIAGE) : simulateTriage(lead);
+    }
+
+    if (kind === "duplicate") {
+      firstSeenAt = SEEN.get(key) || new Date(Date.now() - 6 * 60 * 1000).toISOString();
+      if (!SEEN.has(key)) SEEN.set(key, firstSeenAt);
+    } else if (!opts.preview && kind !== "quarantine") {
+      SEEN.set(key, new Date().toISOString());
+    }
+
+    return {
+      kind: kind,
+      lead: lead,
+      errors: errors,
+      key: key,
+      triage: triage,
+      firstSeenAt: firstSeenAt,
+      raw: rawInput,
+      executionId: "exec_sample"
+    };
+  }
+
+  function payloadBytes(raw) {
+    var text = JSON.stringify(raw);
+    try { return new TextEncoder().encode(text).length; } catch (error) { return text.length; }
+  }
+
+  function emptySteps() {
+    return NODES.map(function (node) {
+      return {
+        id: node.id, tag: node.tag, title: node.title, subtitle: node.subtitle,
+        status: "idle", statusText: "queued", logs: [], retries: []
+      };
+    });
+  }
+
+  function makeTrace(scenario) {
+    var steps = emptySteps();
+    var byId = {};
+    steps.forEach(function (step) { byId[step.id] = step; });
+    function set(id, patch) {
+      var target = byId[id];
+      Object.keys(patch).forEach(function (property) { target[property] = patch[property]; });
+    }
+    function skip(ids) {
+      ids.forEach(function (id) { set(id, { status: "skipped", statusText: "skipped", logs: [], retries: [] }); });
+    }
+    function standbyError(message) {
+      set("error", {
+        status: "standby", statusText: "armed", logs: ["Error Trigger armed", message], retries: []
+      });
+    }
+
+    var key = scenario.key;
+    var bytes = payloadBytes(scenario.raw);
+    var kind = scenario.kind;
+    var route = kind === "hot" ? "hot" : "nurture";
+
+    set("webhook", {
+      status: "success", statusText: "accepted",
+      logs: ["POST /webhook/agency-intake · 200", bytes + " bytes · JSON parsed"], retries: []
+    });
+
+    if (kind === "quarantine") {
+      set("guard", {
+        status: "warn", statusText: "flagged",
+        logs: scenario.errors.slice(0, 2).concat(["Stopped before enrichment"]), retries: []
+      });
+      skip(["enrich", "ai"]);
+      set("dispatch", {
+        status: "warn", statusText: "alerted",
+        logs: ["Quarantine alert · #agency-ops", "0 AI calls · 0 CRM writes"], retries: []
+      });
+      standbyError("Not triggered by guard handling");
+    } else if (kind === "duplicate") {
+      set("guard", {
+        status: "warn", statusText: "deduped",
+        logs: ["Cache hit · 24h window", "First seen " + formatClock(scenario.firstSeenAt), "Short-circuited before enrichment"], retries: []
+      });
+      skip(["enrich", "ai", "dispatch"]);
+      standbyError("Not triggered · duplicate handled at guard");
+    } else if (kind === "failure") {
+      set("guard", {
+        status: "success", statusText: "passed",
+        logs: ["Required fields present", "Cache miss · key reserved", key], retries: []
+      });
+      set("enrich", {
+        status: "error", statusText: "failed",
+        logs: ["POST /v1/company/enrich · 429 then 503", "Backoff 1s → 2s · 3 attempts exhausted", "Workflow stopped → Error Workflow"],
+        retries: [
+          { attempt: "1 / 3", state: "429 · rate limited", wait: "wait 1s" },
+          { attempt: "2 / 3", state: "503 · retrying", wait: "wait 2s" },
+          { attempt: "3 / 3", state: "503 · exhausted", wait: "stop" }
+        ]
+      });
+      skip(["ai", "dispatch"]);
+      set("error", {
+        status: "success", statusText: "triggered",
+        logs: ["Error Trigger executed", "Execution " + scenario.executionId, "#agency-ops · 200"], retries: []
+      });
+    } else {
+      set("guard", {
+        status: "success", statusText: "unique",
+        logs: ["Required fields present · normalized", "Cache miss · first seen", "key " + key], retries: []
+      });
+      set("enrich", {
+        status: "success", statusText: "enriched",
+        logs: ["POST /v1/company/enrich · 200", "Firmographic context matched"], retries: []
+      });
+      set("ai", {
+        status: "success", statusText: "valid",
+        logs: ["Strict schema · valid", "intent " + scenario.triage.intent + " · fit " + scenario.triage.fit_score + "/100"], retries: []
+      });
+      set("dispatch", {
+        status: "success", statusText: "sent",
+        logs: route === "hot"
+          ? ["Client CRM sync · 202", "#client-leads · 200"]
+          : ["Client CRM sync · 202", "Nurture queue · 202"],
+        retries: []
+      });
+      standbyError("Global safety net armed");
+    }
+
+    return steps;
+  }
+
+  function traceMarkup(steps) {
+    var markup = "";
+    steps.forEach(function (step) {
+      if (step.id === "error") {
+        var divider = step.status === "standby" ? "armed · not fired" : (step.status === "success" ? "triggered" : step.status);
+        markup += '<div class="trace-divider"><span>Failure path</span><span>' + escapeHTML(divider) + '</span></div>';
+      }
+      var marker = step.tag;
+      if (step.id !== "error" && step.status === "success") marker = "✓";
+      if (step.status === "warn" || step.status === "error") marker = "!";
+      var logsMarkup = "";
+      if (step.logs && step.logs.length) {
+        logsMarkup += '<div class="trace-logs">';
+        step.logs.forEach(function (line) { logsMarkup += "<span>" + escapeHTML(line) + "</span>"; });
+        logsMarkup += "</div>";
+      }
+      var retriesMarkup = "";
+      if (step.retries && step.retries.length) {
+        retriesMarkup += '<div class="retry-stack">';
+        step.retries.forEach(function (retry) {
+          retriesMarkup += '<div class="retry-row"><span>attempt ' + escapeHTML(retry.attempt) + '</span><span>' + escapeHTML(retry.state) + '</span><span class="r-wait">' + escapeHTML(retry.wait) + "</span></div>";
+        });
+        retriesMarkup += "</div>";
+      }
+      markup += '<article class="trace-step status-' + escapeHTML(step.status) + '">';
+      markup += '<span class="trace-marker" aria-hidden="true">' + escapeHTML(marker) + "</span>";
+      markup += '<div class="trace-step-main"><div class="trace-step-head"><div><h4 class="trace-node-title">' + escapeHTML(step.title) + '</h4><span class="trace-node-sub">' + escapeHTML(step.subtitle) + "</span></div>";
+      markup += '<span class="trace-status">' + escapeHTML(step.statusText || step.status) + "</span></div>";
+      markup += logsMarkup + retriesMarkup + "</div></article>";
+    });
+    return markup;
+  }
+
+  function renderTrace(steps) { traceList.innerHTML = traceMarkup(steps); }
+
+  function loadingMarkup() {
+    return '<div class="result-loading"><div class="loading-bars" aria-hidden="true"><span></span><span></span><span></span></div><strong>Working node by node.</strong><p>Validating, enriching, and checking the output shape before anything is written.</p></div>';
+  }
+
+  function makeResult(scenario, options) {
+    var opts = options || {};
+    var lead = scenario.lead;
+    var triage = scenario.triage;
+    var json;
+    var summary;
+    var notes;
+    var notesLabel;
+    var metrics;
+    var title;
+    var pill;
+    var kicker;
+    var jsonLabel = "PIPELINE OUTPUT / STRICT JSON";
+    var jsonMeta = "schema-valid";
+    var footer;
+    var tone;
+
+    if (scenario.kind === "hot" || scenario.kind === "nurture") {
+      tone = scenario.kind;
+      kicker = scenario.kind === "hot" ? "RUN OUTPUT / CRM + CLIENT CHANNEL" : "RUN OUTPUT / CRM + NURTURE";
+      title = scenario.kind === "hot" ? "High fit. Routed to the client CRM." : "Solid lead. Nurture, not noise.";
+      pill = scenario.kind === "hot" ? "HOT ROUTE" : "NURTURE";
+      metrics = [
+        { label: "Fit score", value: String(triage.fit_score) },
+        { label: "Urgency", value: triage.urgency },
+        { label: "Intent", value: INTENT_LABELS[triage.intent] || "Inbound" }
+      ];
+      summary = scenario.kind === "hot"
+        ? "A clean lead with fit and urgency signals. Strict JSON passed the schema check, so the route synced to the client CRM and #client-leads."
+        : "A valid lead below the hot threshold. The record is kept and routed to nurture instead of pinging sales.";
+      notesLabel = "Suggested next steps";
+      notes = triage.next_steps.slice(0, 3);
+      json = {
+        intent: triage.intent,
+        fit_score: triage.fit_score,
+        urgency: triage.urgency,
+        summary: triage.summary,
+        next_steps: triage.next_steps,
+        route: scenario.kind,
+        idempotency_key: scenario.key
+      };
+      footer = scenario.kind === "hot"
+        ? "Client CRM + #client-leads · simulated locally"
+        : "Client CRM + nurture queue · simulated locally";
+    } else if (scenario.kind === "duplicate") {
+      tone = "warn";
+      kicker = "RUN OUTPUT / DEDUPE GUARD";
+      title = "Repeat webhook. No second run.";
+      pill = "DEDUPED";
+      metrics = [
+        { label: "CRM writes", value: "0" },
+        { label: "Channel alerts", value: "0" },
+        { label: "Dedupe window", value: "24h" }
+      ];
+      summary = "The guard found this submission ID in the 24-hour cache. No enrichment call, no AI spend, no duplicate CRM contact, and no second client-channel ping.";
+      notesLabel = "Blocked downstream";
+      notes = ["Duplicate CRM contact", "Repeat #client-leads alert", "Second enrichment + AI charge"];
+      json = {
+        status: "duplicate_ignored",
+        reason: "Idempotency key already processed",
+        idempotency_key: scenario.key,
+        first_seen_utc: formatClock(scenario.firstSeenAt),
+        crm_writes: 0,
+        channel_alerts: 0,
+        enrichment_calls: 0
+      };
+      jsonMeta = "blocked at guard";
+      footer = "No records written · no alerts sent";
+    } else if (scenario.kind === "quarantine") {
+      tone = "warn";
+      kicker = "RUN OUTPUT / QUARANTINE";
+      title = "Bad input. Held for a human.";
+      pill = "QUARANTINED";
+      metrics = [
+        { label: "AI calls", value: "0" },
+        { label: "CRM writes", value: "0" },
+        { label: "Ops alerts", value: "1" }
+      ];
+      summary = "The guard stopped the payload before enrichment. " + (scenario.errors.length ? scenario.errors.join(" ") : "The input failed validation.") + " This lead is waiting in quarantine, with no AI spend and no CRM write.";
+      notesLabel = "Guard errors";
+      notes = scenario.errors.length ? scenario.errors : ["The input failed the guard."];
+      json = {
+        status: "quarantined",
+        errors: scenario.errors.length ? scenario.errors : ["The input failed the guard."],
+        original_payload: {
+          name: lead.name,
+          email: lead.email,
+          company: lead.company,
+          source: lead.source,
+          message: lead.message,
+          event_id: lead.event_id
+        },
+        ai_calls: 0,
+        crm_writes: 0,
+        alert: "#agency-ops"
+      };
+      jsonMeta = "validation failed";
+      footer = "Payload preserved for review · no downstream writes";
+    } else {
+      tone = "error";
+      kicker = "RUN OUTPUT / ERROR WORKFLOW";
+      title = "Three tries. Then a loud failure.";
+      pill = "ERROR WORKFLOW FIRED";
+      metrics = [
+        { label: "Attempts", value: "3" },
+        { label: "Ops alerts", value: "1" },
+        { label: "CRM writes", value: "0" }
+      ];
+      summary = "Enrichment returned 429, then 503 on the retries. The workflow stopped before the AI or CRM sync and did not invent a route. The global Error Workflow fired with the execution context.";
+      notesLabel = "Failure context";
+      notes = [
+        "Failed node: Enrich Company",
+        "3 attempts · backoff 1s, then 2s",
+        "Error Workflow: lead-triage-error-v1"
+      ];
+      json = {
+        status: "failed",
+        workflow: "Agency Lead Intake - Self-Healing Pipeline",
+        execution_id: scenario.executionId,
+        execution_url: "https://n8n.example.com/execution/" + scenario.executionId,
+        failed_node: "Enrich Company",
+        attempts: 3,
+        error: "503 Service Unavailable after 429",
+        error_workflow: "lead-triage-error-v1",
+        alert: "#agency-ops"
+      };
+      jsonLabel = "ERROR PAYLOAD / JSON";
+      jsonMeta = "execution stopped";
+      footer = "Failure captured + alert sent · simulated locally";
+    }
+
+    if (opts.preview) footer += " · sample preview";
+    return {
+      tone: tone, kicker: kicker, title: title, pill: pill, metrics: metrics, summary: summary,
+      notesLabel: notesLabel, notes: notes, json: json, jsonLabel: jsonLabel, jsonMeta: jsonMeta, footer: footer
+    };
+  }
+
+  function resultMarkup(result) {
+    var metricsMarkup = "";
+    result.metrics.forEach(function (metric) {
+      metricsMarkup += '<div class="metric"><span class="metric-label">' + escapeHTML(metric.label) + '</span><span class="metric-value">' + escapeHTML(metric.value) + "</span></div>";
+    });
+    var notesMarkup = "";
+    result.notes.forEach(function (note) { notesMarkup += "<li>" + escapeHTML(note) + "</li>"; });
+    var markup = '<div class="result-header"><div><span class="result-eyebrow">' + escapeHTML(result.kicker) + '</span><h3>' + escapeHTML(result.title) + '</h3></div><button class="copy-json" type="button" aria-label="Copy the JSON output">COPY JSON</button></div>';
+    markup += '<span class="result-pill" data-tone="' + escapeHTML(result.tone) + '">' + escapeHTML(result.pill) + "</span>";
+    markup += '<div class="metric-row">' + metricsMarkup + "</div>";
+    markup += '<p class="result-summary">' + escapeHTML(result.summary) + "</p>";
+    markup += '<div class="result-notes"><span class="result-notes-label">' + escapeHTML(result.notesLabel) + "</span><ul>" + notesMarkup + "</ul></div>";
+    markup += '<div class="json-panel"><div class="json-head"><span>' + escapeHTML(result.jsonLabel) + '</span><span>' + escapeHTML(result.jsonMeta) + '</span></div><pre><code>' + escapeHTML(JSON.stringify(result.json, null, 2)) + "</code></pre></div>";
+    markup += '<div class="result-foot">' + escapeHTML(result.footer) + "</div>";
+    return markup;
+  }
+
+  function showResult(result) {
+    currentJsonText = JSON.stringify(result.json, null, 2);
+    resultColumn.innerHTML = resultMarkup(result);
+    resultColumn.classList.remove("result-enter");
+    void resultColumn.offsetWidth;
+    resultColumn.classList.add("result-enter");
+    var copyButton = resultColumn.querySelector(".copy-json");
+    if (copyButton) copyButton.addEventListener("click", copyCurrentJson);
+  }
+
+  function copyFallback(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "readonly");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function flashCopied(button, ok) {
+    var original = "COPY JSON";
+    button.textContent = ok ? "COPIED" : "SELECT JSON";
+    button.setAttribute("aria-label", ok ? "JSON copied" : "Copy failed; select the JSON manually");
+    window.setTimeout(function () {
+      if (button.isConnected) {
+        button.textContent = original;
+        button.setAttribute("aria-label", "Copy the JSON output");
+      }
+    }, 1600);
+  }
+
+  function copyCurrentJson() {
+    var button = resultColumn.querySelector(".copy-json");
+    if (!currentJsonText || !button) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(currentJsonText).then(function () {
+        flashCopied(button, true);
+      }, function () {
+        flashCopied(button, copyFallback(currentJsonText));
+      });
+    } else {
+      flashCopied(button, copyFallback(currentJsonText));
+    }
+  }
+
+  function setRunState(state, label, meta) {
+    runPanel.setAttribute("data-state", state);
+    runStatus.textContent = label;
+    runMeta.textContent = meta;
+  }
+
+  function setBusy(busy) {
+    runButton.disabled = busy;
+    runButtonLabel.textContent = busy ? "Running trace..." : "Run simulation";
+    runPanel.setAttribute("aria-busy", busy ? "true" : "false");
+  }
+
+  function pause(milliseconds) {
+    return new Promise(function (resolve) { window.setTimeout(resolve, reduceMotion ? 60 : milliseconds); });
+  }
+
+  function clearFormError() { formError.textContent = ""; formError.hidden = true; }
+
+  function showFormError(message) {
+    formError.textContent = message;
+    formError.hidden = false;
+  }
+
+  function setActivePresetUI(name) {
+    activePreset = name || null;
+    document.querySelectorAll("[data-preset]").forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-preset") === activePreset ? "true" : "false");
+    });
+  }
+
+  function loadPreset(name) {
+    var lead = findPresetLead(name);
+    if (!lead) return;
+    leadName.value = lead.name || "";
+    leadEmail.value = lead.email || "";
+    leadCompany.value = lead.company || "";
+    leadSource.value = lead.source || "";
+    leadMessage.value = lead.message || "";
+    leadEvent.value = lead.event_id || "";
+    payloadJson.value = JSON.stringify(lead, null, 2);
+    fieldsView.hidden = false;
+    jsonView.hidden = true;
+    inputMode = "form";
+    updateModeUI();
+    clearFormError();
+    setActivePresetUI(name);
+  }
+
+  function readLeadFromForm() {
+    return {
+      name: leadName.value.trim(),
+      email: leadEmail.value.trim(),
+      company: leadCompany.value.trim(),
+      source: leadSource.value.trim(),
+      message: leadMessage.value.trim(),
+      event_id: leadEvent.value.trim()
+    };
+  }
+
+  function populateForm(raw) {
+    var lead = normalizeLead(raw);
+    leadName.value = lead.name;
+    leadEmail.value = lead.email;
+    leadCompany.value = lead.company;
+    leadSource.value = lead.source === "API" ? "" : lead.source;
+    leadMessage.value = lead.message;
+    leadEvent.value = lead.event_id;
+  }
+
+  function updateModeUI() {
+    var formMode = inputMode === "form";
+    modeForm.setAttribute("aria-pressed", formMode ? "true" : "false");
+    modeJson.setAttribute("aria-pressed", formMode ? "false" : "true");
+    fieldsView.hidden = !formMode;
+    jsonView.hidden = formMode;
+  }
+
+  function switchMode(mode) {
+    if (mode === inputMode) return;
+    clearFormError();
+    if (mode === "json") {
+      payloadJson.value = JSON.stringify(readLeadFromForm(), null, 2);
+      inputMode = "json";
+      updateModeUI();
+      return;
+    }
+    var parsed;
+    try {
+      parsed = JSON.parse(payloadJson.value);
+    } catch (error) {
+      showFormError("That JSON does not parse. Fix the syntax before switching back to fields.");
+      payloadJson.focus();
+      return;
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      showFormError("The payload must be a JSON object, not an array or a single value.");
+      payloadJson.focus();
+      return;
+    }
+    populateForm(parsed);
+    inputMode = "form";
+    updateModeUI();
+  }
+
+  function readRunInput() {
+    if (inputMode === "json") {
+      var source = payloadJson.value.trim();
+      if (!source) throw new Error("The JSON payload is empty.");
+      var parsed = JSON.parse(source);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("The payload must be a JSON object, not an array or a single value.");
+      }
+      return parsed;
+    }
+    return readLeadFromForm();
+  }
+
+  function makeExecutionId() {
+    return "exec_" + hashString(Date.now().toString() + ":" + Math.random().toString()).slice(0, 8);
+  }
+
+  async function playRun(scenario) {
+    var seq = ++runSequence;
+    var runId = "RUN-" + String(++runCount).padStart(4, "0");
+    scenario.executionId = makeExecutionId();
+    var finalSteps = makeTrace(scenario);
+    var finalById = {};
+    finalSteps.forEach(function (step) { finalById[step.id] = step; });
+    var steps = emptySteps();
+    var stepById = {};
+    steps.forEach(function (step) { stepById[step.id] = step; });
+    isRunning = true;
+    setBusy(true);
+    clearFormError();
+    resultColumn.classList.remove("result-enter");
+    resultColumn.innerHTML = loadingMarkup();
+    renderTrace(steps);
+    setRunState("running", "Trace started", runId + " · local simulation");
+    if (window.innerWidth <= 820) {
+      window.setTimeout(function () {
+        if (seq === runSequence) runPanel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }, 120);
+    }
+
+    function stale() { return seq !== runSequence; }
+    function render() { renderTrace(steps); }
+    function setStep(id, patch) {
+      var target = stepById[id];
+      Object.keys(patch).forEach(function (property) { target[property] = patch[property]; });
+      render();
+    }
+    function finishStep(id) {
+      var source = finalById[id];
+      setStep(id, {
+        status: source.status,
+        statusText: source.statusText,
+        logs: source.logs.slice(),
+        retries: source.retries.slice()
+      });
+    }
+    function startStep(id, logs, statusText) {
+      setStep(id, { status: "running", statusText: statusText || "running", logs: logs || [], retries: [] });
+    }
+
+    try {
+      startStep("webhook", ["Receiving POST /webhook/agency-intake"], "receiving");
+      await pause(240); if (stale()) return;
+      finishStep("webhook");
+
+      setRunState("running", "Validating + dedupe check", runId + " · step 2 / 5");
+      startStep("guard", ["Normalizing fields", "Building idempotency key"], "checking");
+      await pause(320); if (stale()) return;
+      finishStep("guard");
+
+      if (scenario.kind === "quarantine") {
+        finishStep("enrich");
+        finishStep("ai");
+        setRunState("running", "Guard flagged a missing field", runId + " · quarantine path");
+        startStep("dispatch", ["Sending quarantine alert"], "alerting");
+        await pause(300); if (stale()) return;
+        finishStep("dispatch");
+        finishStep("error");
+        await pause(180); if (stale()) return;
+        return completeRun(scenario, runId, seq);
+      }
+
+      if (scenario.kind === "duplicate") {
+        finishStep("enrich");
+        finishStep("ai");
+        finishStep("dispatch");
+        finishStep("error");
+        setRunState("running", "Idempotency cache hit · stopping", runId + " · no downstream writes");
+        await pause(480); if (stale()) return;
+        return completeRun(scenario, runId, seq);
+      }
+
+      if (scenario.kind === "failure") {
+        setRunState("running", "Enrichment request failed", runId + " · retrying");
+        var retries = finalById.enrich.retries;
+        for (var i = 0; i < retries.length; i += 1) {
+          var attemptStatus = i === 0 ? "429 Too Many Requests" : "503 Service Unavailable";
+          startStep("enrich", ["Attempt " + (i + 1) + " / 3 · " + attemptStatus], i < 2 ? "retrying" : "failing");
+          setStep("enrich", { retries: retries.slice(0, i + 1) });
+          setRunState("running", "Enrichment retry " + (i + 1) + " of 3", runId + " · " + (i < 2 ? "backoff " + (i === 0 ? "1s" : "2s") : "giving up"));
+          await pause(i < 2 ? 300 : 240); if (stale()) return;
+        }
+        finishStep("enrich");
+        finishStep("ai");
+        finishStep("dispatch");
+        setRunState("running", "Error Workflow firing", runId + " · capturing execution");
+        startStep("error", ["Error Trigger · fired", "Attaching execution context"], "triggered");
+        await pause(340); if (stale()) return;
+        finishStep("error");
+        await pause(220); if (stale()) return;
+        return completeRun(scenario, runId, seq);
+      }
+
+      setRunState("running", "Enriching company context", runId + " · step 3 / 5");
+      startStep("enrich", ["POST /v1/company/enrich", "Waiting for firmographic context"], "enriching");
+      await pause(360); if (stale()) return;
+      finishStep("enrich");
+
+      setRunState("running", "Running AI qualification", runId + " · step 4 / 5");
+      startStep("ai", ["Requesting strict JSON schema", "Validating output before routing"], "thinking");
+      await pause(420); if (stale()) return;
+      finishStep("ai");
+
+      setRunState("running", "Syncing client CRM", runId + " · step 5 / 5");
+      startStep("dispatch", ["Applying fit threshold", "Writing client CRM + alert"], "sending");
+      await pause(300); if (stale()) return;
+      finishStep("dispatch");
+      finishStep("error");
+      await pause(170); if (stale()) return;
+      return completeRun(scenario, runId, seq);
+    } catch (error) {
+      if (stale()) return;
+      isRunning = false;
+      setBusy(false);
+      resultColumn.innerHTML = '<div class="result-loading"><strong>Simulation stopped.</strong><p>' + escapeHTML(error.message || "Something unexpected happened.") + "</p></div>";
+      setRunState("error", "Simulation stopped", "LOCAL · no data written");
+    }
+  }
+
+  function completeRun(scenario, runId, seq) {
+    if (seq !== runSequence) return;
+    var result = makeResult(scenario);
+    showResult(result);
+    isRunning = false;
+    setBusy(false);
+    var state = STATE_LABELS[scenario.kind];
+    setRunState(state.state, state.label, runId + " · " + DURATIONS[scenario.kind] + " simulated");
+  }
+
+  async function runFromPreset(name) {
+    if (!PRESETS[name]) return;
+    loadPreset(name);
+    var scenario = makeScenario(findPresetLead(name), { preset: name });
+    await playRun(scenario);
+  }
+
+  async function runFromForm(event) {
+    event.preventDefault();
+    if (isRunning) return;
+    var raw;
+    try { raw = readRunInput(); }
+    catch (error) {
+      showFormError("That JSON does not parse. " + (error.message || "Check the syntax and try again."));
+      if (inputMode === "json") payloadJson.focus();
+      return;
+    }
+    var scenario = makeScenario(raw, { preset: activePreset });
+    await playRun(scenario);
+  }
+
+  document.querySelectorAll("[data-preset]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var name = button.getAttribute("data-preset");
+      runFromPreset(name);
+    });
+  });
+
+  form.addEventListener("submit", runFromForm);
+  form.addEventListener("input", function (event) {
+    if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) {
+      clearFormError();
+      if (activePreset) setActivePresetUI(null);
+    }
+  });
+  modeForm.addEventListener("click", function () { switchMode("form"); });
+  modeJson.addEventListener("click", function () { switchMode("json"); });
+  payloadJson.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      if (!isRunning) form.requestSubmit();
+    }
+  });
+
+  function initialize() {
+    loadPreset("happy");
+    var preview = makeScenario(findPresetLead("happy"), { preset: "happy", preview: true });
+    preview.executionId = "exec_sample_01";
+    renderTrace(makeTrace(preview));
+    showResult(makeResult(preview, { preview: true }));
+    setRunState("success", "Sample preview", "VALID AD LEAD · 1.8s simulated");
+    setBusy(false);
+  }
+
+  initialize();
+})();
+</script>
+</body>
+</html>
