@@ -512,6 +512,15 @@
     .engagement-body p { max-width: 58ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
     .engagement-tags { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 11px; color: #3d5448; font-family: var(--mono); font-size: 7.5px; line-height: 1.4; letter-spacing: 0.015em; }
     .engagement-tags span::before { content: "+"; margin-right: 5px; color: var(--muted); }
+    .monitor-scope { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-strong); }
+    .monitor-scope-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-family: var(--mono); font-size: 8px; font-weight: 500; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .monitor-scope-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .monitor-scope-item { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+    .monitor-scope-item strong { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; color: var(--ink); font-family: var(--display); font-size: 0.95rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+    .monitor-scope-item strong::before { content: "+"; font-family: var(--mono); font-size: 10px; font-weight: 500; color: #37644e; }
+    .monitor-scope-item p { max-width: none; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .monitor-scope-item.is-exclusion { background: var(--paper-deep); border-style: dashed; border-color: var(--line-strong); }
+    .monitor-scope-item.is-exclusion strong::before { content: "×"; color: var(--orange); }
     .engagement-price { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-top: 1px; text-align: right; }
     .engagement-price .price-label { font-family: var(--mono); font-size: 7.5px; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
     .engagement-price strong { font-family: var(--display); font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 600; line-height: 1; letter-spacing: -0.045em; }
@@ -713,6 +722,7 @@
       .engagements-head h2 { font-size: clamp(2.55rem, 12.5vw, 3.8rem); }
       .engagements-lede { font-size: 13px; }
       .engagement-row { padding: 21px 0; gap: 13px; }
+      .monitor-scope-grid { grid-template-columns: 1fr; }
       .engagement-price strong { font-size: 1.65rem; }
       .engagement-price small { margin-left: 0; }
       .engagement-terms { flex-direction: column; gap: 3px; }
@@ -1128,10 +1138,10 @@
             <div class="engagement-body">
               <h3>One pipeline, hardened.</h3>
               <p>One lead path end to end: paid-ad or form intake, normalize, validate, dedupe, retry, AI qualify, and route to a single client CRM. Includes the companion error workflow.</p>
-              <div class="engagement-tags"><span>1 workflow + error workflow</span><span>GHL or HubSpot destination</span></div>
+              <div class="engagement-tags"><span>1 hardened pipeline + error workflow</span><span>GHL or HubSpot destination</span></div>
             </div>
             <div class="engagement-price">
-              <span class="price-label">From</span>
+              <span class="price-label">USD</span>
               <strong>$1,500</strong>
               <small>7&ndash;10 day build</small>
             </div>
@@ -1141,11 +1151,11 @@
             <div class="engagement-body">
               <h3>The full agency stack.</h3>
               <p>Three to six connected workflows for a repeatable offer: multiple ad intakes, sub-account field maps, AI qualification, routing, nurture, and shared failure handling.</p>
-              <div class="engagement-tags"><span>3&ndash;6 workflows</span><span>Parameterized for sub-accounts</span></div>
+              <div class="engagement-tags"><span>3&ndash;6 parameterized workflows</span><span>Multi sub-account ready</span></div>
             </div>
             <div class="engagement-price">
-              <span class="price-label">From</span>
-              <strong>$4,500</strong>
+              <span class="price-label">USD</span>
+              <strong>$5,000</strong>
               <small>2&ndash;4 week build</small>
             </div>
           </article>
@@ -1153,13 +1163,37 @@
             <div class="engagement-stage"><span>Ongoing</span><strong>Monitor</strong></div>
             <div class="engagement-body">
               <h3>Keep it boring.</h3>
-              <p>Optional after handoff: failure triage, field-map changes, small workflow updates, and a monthly health check. Month-to-month &mdash; no open-ended retainer.</p>
-              <div class="engagement-tags"><span>Failure triage</span><span>Monthly health check</span></div>
+              <p>Optional after handoff, with clear monthly boundaries so production stays reliable without turning into an open-ended retainer.</p>
+              <div class="engagement-tags"><span>24h failure triage</span><span>Up to 3 minor updates / mo</span><span>Monthly health audit</span></div>
+              <div class="monitor-scope" aria-label="Ongoing Monitor scope and boundaries">
+                <div class="monitor-scope-head">
+                  <span>Included at $1,000/mo</span>
+                  <span>Clear boundaries</span>
+                </div>
+                <div class="monitor-scope-grid">
+                  <div class="monitor-scope-item">
+                    <strong>24h Failure Triage</strong>
+                    <p>Fixing broken runs, expired tokens, or third-party webhook schema changes caught by your global error workflow.</p>
+                  </div>
+                  <div class="monitor-scope-item">
+                    <strong>Up to 3 Minor Changes / Month</strong>
+                    <p>Updating AI qualification prompts, Slack alert channels, or CRM field mappings.</p>
+                  </div>
+                  <div class="monitor-scope-item">
+                    <strong>Monthly Health Audit</strong>
+                    <p>Checking execution logs, retry rates, and dedupe hit rates across your sub-accounts.</p>
+                  </div>
+                  <div class="monitor-scope-item is-exclusion">
+                    <strong>Explicit Exclusion</strong>
+                    <p>Net-new workflows or new CRM integrations are billed separately.</p>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="engagement-price">
-              <span class="price-label">From</span>
-              <strong>$600 <em>/ mo</em></strong>
-              <small>Month-to-month</small>
+              <span class="price-label">USD</span>
+              <strong>$1,000 <em>/ mo</em></strong>
+              <small>Optional &middot; month-to-month</small>
             </div>
           </article>
         </div>
